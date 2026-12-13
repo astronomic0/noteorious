@@ -1,7 +1,10 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { app, BrowserWindow, ipcMain, Menu, Notification, screen, session, shell } from 'electron';
+import type { TrayState } from '../../src/shared/tray';
+import { MAX_TRAY_LINES } from '../../src/shared/tray';
 import { usableBounds } from './bounds';
+import { createTray } from './tray';
 import * as updater from './updater';
 
 declare const __AUTO_INSTALL__: boolean;
@@ -137,6 +140,15 @@ if (!app.requestSingleInstanceLock()) {
     // The page may ask for nothing. Notifications go through the main process.
     session.defaultSession.setPermissionRequestHandler((_, __, allow) => allow(false));
     createWindow();
+    const renderTray = createTray(showWindow);
+    ipcMain.on('tray:set', (_, state: unknown) => {
+      const s = state as Partial<TrayState> | null;
+      if (typeof s?.title !== 'string' || !Array.isArray(s.lines)) return;
+      renderTray({
+        title: s.title.slice(0, 12),
+        lines: s.lines.filter((l): l is string => typeof l === 'string').slice(0, MAX_TRAY_LINES).map((l) => l.slice(0, 80)),
+      });
+    });
     void updater.check();
     setInterval(() => void updater.check(), DAY);
   });

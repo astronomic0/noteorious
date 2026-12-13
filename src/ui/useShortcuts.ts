@@ -11,8 +11,8 @@ export function useShortcuts(keys: Record<string, () => void>) {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement;
       if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) return;
-      // Nothing else reacts while an alarm, a panel or a half-written alarm is on screen.
-      if (document.querySelector('.ringer, .scrim, .editor, .saver')) return;
+      // Nothing else reacts while a panel or the focus view is on screen.
+      if (document.querySelector('.scrim, .focus')) return;
       if ((e.key === ' ' || e.key === 'Enter') && target.tagName === 'BUTTON') return;
       const action = latest.current[e.key.toLowerCase()];
       if (!action) return;

@@ -150,6 +150,13 @@ export function StyleSheet({ settings, update, theme, themes, setThemes, notes, 
           {chip(settings.sound, 'Clicks', () => update((s) => ({ sound: !s.sound })))}
         </div>
 
+        {window.desktop && (
+          <>
+            <h3>Menu bar</h3>
+            <div className="chips left">{chip(settings.menuBar, 'Open task count in the menu bar', () => update((s) => ({ menuBar: !s.menuBar })))}</div>
+          </>
+        )}
+
         <h3>Backup and export</h3>
         <p className="sub left">Your notes and tasks live only on this device. A backup file holds your notes, tasks, themes and settings.</p>
         <div className="chips left">

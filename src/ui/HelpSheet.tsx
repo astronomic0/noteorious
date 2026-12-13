@@ -11,6 +11,8 @@ const SHORTCUTS: [keys: string, does: string][] = [
   ['^fri !! #tag @folder', 'Type these in a task: due date (^today, ^tomorrow, ^fri, ^+3, ^12/25), a time (^fri@3pm), priority (! to !!!), repeat (~daily, ~weekly), tag, folder'],
   ['⌘E', 'Preview or edit the open note'],
   ['Enter', 'In a list or checklist, starts the next item'],
+  ['F', 'Focus: one task at a time (Space done, → skip)'],
+  ['X', 'Trash: restore deleted notes and tasks'],
   [',', 'Style: themes, accent, sounds, backup, export'],
   ['T', 'Next theme'],
   ['M', 'Clicks on or off'],

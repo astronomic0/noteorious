@@ -23,9 +23,11 @@ export interface Settings {
   pack: Pack;
   /** How the notes list is ordered. */
   order: Order;
+  /** Show the open-task count in the Mac menu bar. */
+  menuBar: boolean;
 }
 
-export const DEFAULTS: Settings = { theme: 'system', accent: -1, sound: true, pack: 'mechanical', order: 'Newest' };
+export const DEFAULTS: Settings = { theme: 'system', accent: -1, sound: true, pack: 'mechanical', order: 'Newest', menuBar: true };
 
 /** Reads saved settings, falling back field by field if anything is missing or damaged. */
 export function parseSettings(raw: string | null, defaults: Settings = DEFAULTS): Settings {
@@ -42,5 +44,6 @@ export function parseSettings(raw: string | null, defaults: Settings = DEFAULTS)
     sound: typeof saved.sound === 'boolean' ? saved.sound : defaults.sound,
     pack: PACKS.find((p) => p === saved.pack) ?? defaults.pack,
     order: ORDERS.find((o) => o === saved.order) ?? defaults.order,
+    menuBar: typeof saved.menuBar === 'boolean' ? saved.menuBar : defaults.menuBar,
   };
 }

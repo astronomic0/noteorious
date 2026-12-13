@@ -2,6 +2,14 @@
 
 Reasoning and implementation notes behind each entry in `CHANGELOG.md`.
 
+## 1.9.0 — 2026-12-13
+
+- The menu bar item is an Electron `Tray` with a template page icon (drawn by `scripts/make-icons.mjs`, copied next to the main script at build, as in Right on Time and Weather or Not). The page works out the text (`menuBarState`: the open count, an overdue/due-today line, and the next three tasks) and sends it over one IPC channel; the main process checks the payload (a string up to 12 characters and up to five short strings) before using it and only rebuilds the menu when the content changes. It updates whenever a task changes, including with the window closed, but not after ⌘Q. Showing it is a setting (`menuBar`, on by default) and the toggle appears only in the Mac app. Turned off, it shows the icon alone, as in the earlier apps.
+- Focus (`FocusView`) takes the open tasks in their normal order (pinned, due date, priority) and shows the first. Skip only moves a pointer through that list and is not saved, so tomorrow's first task is still the most pressing one, not the one you skipped. Ticking uses the same `complete` as the list, so a repeating task rolls forward.
+- Trash stores whole notes and tasks with the time they were deleted, kept for 30 days (checked when the app opens) and capped at 500, dropping the oldest first. Restoring puts the item back unless one with the same id exists. It is not included in backups. A note or task deleted by importing a backup is not trashed, because an import only adds or replaces.
+- Shortcuts are now ignored while the focus view or a panel is open (the earlier apps also listed alarm and screensaver classes that do not exist here).
+- Roadmap complete: v1.0.0 to v1.9.0.
+
 ## 1.8.0 — 2026-12-13
 
 - Backup is a JSON file `{ app: "noteorious", format: 1, data: { settings, themes, notes, tasks } }`. Every section is run back through the same parser that reads saved data (`parseSettings`, `parseThemes`, `parseNotes`, `parseTasks`), so a hand-edited or damaged file cannot put bad values into the app. The whole file is checked before anything is written, and a file from another Noteorious-style app (wrong `app`) is refused with a plain message.

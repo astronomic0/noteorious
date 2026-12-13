@@ -5,7 +5,7 @@ A minimal, tactile notes and to-do app for Mac and the web.
 **Web:** <https://astronomic0.github.io/noteorious/>
 **Mac:** [latest release](https://github.com/astronomic0/noteorious/releases/latest)
 
-So far: notes with Markdown and checklists, to-dos with due dates, priorities, repeating tasks and reminders, search, pins, sorting, folders and tags, a Style panel with custom themes and accents, backup, Markdown export, click sounds and an update button. See [`PLAN.md`](./PLAN.md) for what is coming and
+So far: notes with Markdown and checklists; to-dos with due dates, priorities, repeating tasks and reminders; search, pins, sorting, folders and tags; a focus view; a trash with restore; a menu bar task count; a Style panel with custom themes and accents; backup and Markdown export; click sounds and an update button. See [`PLAN.md`](./PLAN.md) for what is coming and
 [`CHANGELOG.md`](./CHANGELOG.md) for what has changed.
 
 ## Install on Mac

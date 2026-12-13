@@ -21,6 +21,14 @@ Newest release goes at the top, in this shape:
 Leave out any section that has nothing in it.
 -->
 
+## 1.9.0 — 2026-12-13
+
+### Added
+
+- **Menu bar count (Mac app).** The number of open tasks sits in the menu bar. Click it for how many are overdue or due today and your next three tasks. Turn it off in Style.
+- **Focus.** Press F to see one task at a time, as large as it will go. Space marks it done, → skips, Esc leaves.
+- **Trash.** Deleted notes and tasks (and Clear done) are kept for 30 days. Press X to restore them or delete them for good.
+
 ## 1.8.0 — 2026-12-13
 
 ### Added

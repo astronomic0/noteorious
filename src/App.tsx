@@ -5,6 +5,10 @@ import { useDark } from './lib/useDark';
 import { usePersisted } from './lib/usePersisted';
 import { useSettings } from './lib/useSettings';
 import { BUILT_IN, isDark, parseThemes, resolveTheme, textOn } from './theme/themes';
+import { FocusView } from './tasks/FocusView';
+import { useMenuBar } from './tasks/tray';
+import { TrashSheet } from './ui/TrashSheet';
+import { parseTrash, purge, toss, type Trashed } from './lib/trash';
 import { StyleSheet } from './presets/StyleSheet';
 import { HelpSheet } from './ui/HelpSheet';
 import { useShortcuts } from './ui/useShortcuts';
@@ -27,6 +31,9 @@ export function App() {
   const [from, setFrom] = useState(1);
   const [help, setHelp] = useState(false);
   const [styleOpen, setStyleOpen] = useState(false);
+  const [trashOpen, setTrashOpen] = useState(false);
+  const [focus, setFocus] = useState(false);
+  const [trash, setTrash] = usePersisted('trash', parseTrash);
   const [notes, setNotes] = usePersisted('notes', parseNotes);
   const [tasks, setTasks] = usePersisted('tasks', parseTasks);
   const [query, setQuery] = useState('');
@@ -71,6 +78,8 @@ export function App() {
   const editNote = (id: string, change: { title?: string; body?: string }) =>
     setNotes((all) => all.map((n) => (n.id === id ? { ...n, ...change, updated: Date.now() } : n)));
   const removeNote = (id: string) => {
+    const gone = notes.find((n) => n.id === id);
+    if (gone) setTrash((t) => toss(t, [{ kind: 'note', deleted: Date.now(), note: gone }]));
     setNotes((all) => all.filter((n) => n.id !== id));
     setSelected(null);
   };
@@ -109,8 +118,25 @@ export function App() {
       }),
     );
   };
-  const removeTask = (id: string) => setTasks((all) => all.filter((t) => t.id !== id));
-  const clearDone = () => setTasks((all) => all.filter((t) => !t.done));
+  const removeTask = (id: string) => {
+    const gone = tasks.find((t) => t.id === id);
+    if (gone) setTrash((t) => toss(t, [{ kind: 'task', deleted: Date.now(), task: gone }]));
+    setTasks((all) => all.filter((t) => t.id !== id));
+  };
+  const clearDone = () => {
+    const now = Date.now();
+    setTrash((t) => toss(t, tasks.filter((x) => x.done).map((task) => ({ kind: 'task' as const, deleted: now, task }))));
+    setTasks((all) => all.filter((t) => !t.done));
+  };
+  const restore = (item: Trashed) => {
+    if (item.kind === 'note') setNotes((all) => (all.some((n) => n.id === item.note.id) ? all : [item.note, ...all]));
+    else setTasks((all) => (all.some((t) => t.id === item.task.id) ? all : [...all, item.task]));
+    setTrash((t) => t.filter((x) => x !== item));
+  };
+  const forget = (item: Trashed) => setTrash((t) => t.filter((x) => x !== item));
+  // Anything deleted more than 30 days ago is gone for good.
+  useEffect(() => setTrash((t) => (purge(t).length === t.length ? t : purge(t))), [setTrash]);
+  useMenuBar(tasks, settings.menuBar);
   const focusTask = () => {
     showMode('To-dos');
     setTimeout(() => document.getElementById('task-input')?.focus(), 0);
@@ -147,6 +173,8 @@ export function App() {
     o: cycleOrder,
     '/': () => document.getElementById('search')?.focus(),
     ',': () => setStyleOpen(true),
+    f: () => setFocus(true),
+    x: () => setTrashOpen(true),
     '?': () => setHelp(true),
   });
 
@@ -200,6 +228,8 @@ export function App() {
         <span className="version">v{__APP_VERSION__}</span>
         <UpdateButton />
         <nav className="chrome" aria-label="Settings">
+          {text('Focus', () => setFocus(true), 'One task at a time (F)')}
+          {text(trash.length ? `Trash (${trash.length})` : 'Trash', () => setTrashOpen(true), 'Deleted notes and tasks (X)')}
           {text('Style', () => setStyleOpen(true), 'Themes, accents, sounds, backup (,)')}
           {text('Theme', nextTheme, 'Next theme (T)')}
           {text(settings.sound ? 'Sound on' : 'Sound off', toggleSound, 'Clicks on or off (M)')}
@@ -207,6 +237,8 @@ export function App() {
         </nav>
       </footer>
       {styleOpen && <StyleSheet settings={settings} update={update} theme={theme} themes={themes} setThemes={setThemes} notes={notes} tasks={tasks} onClose={() => setStyleOpen(false)} />}
+      {trashOpen && <TrashSheet trash={trash} restore={restore} forget={forget} empty={() => setTrash([])} onClose={() => setTrashOpen(false)} />}
+      {focus && <FocusView tasks={tasks} complete={toggleTask} onClose={() => setFocus(false)} />}
       {help && <HelpSheet onClose={() => setHelp(false)} />}
     </div>
   );

@@ -55,3 +55,15 @@ Press **,** or click **Style**. Pick a **theme** (or **Auto** to follow the Mac)
 ## Backup and export
 
 In Style, **Back up to a file** saves your notes, tasks, themes and settings as one file. **Restore from a file** adds the notes and tasks in it to yours (an item with the same id is replaced by the file's) and replaces your themes and settings. **Export as Markdown** saves all notes and a checklist of your tasks as a `.md` file you can open anywhere. Your data lives only on this device, so back up now and then.
+
+## Focus
+
+Press **F** or click **Focus** to see one task at a time, as large as it will go, in order of what is most pressing. **Space** (or **Enter**) marks it done, **→** (or **S**) skips it for now, **Esc** leaves. A repeating task says "comes back" because ticking it moves it to its next date.
+
+## Trash
+
+Deleting a note or task, or using **Clear done**, moves it to the trash for 30 days. Press **X** or click **Trash** to **Restore** an item or **Delete forever**, or **Empty trash**.
+
+## Menu bar (Mac app)
+
+The open-task count sits in the menu bar beside a small page icon. Click it to see how many are overdue or due today and your next three tasks, or to open the app. Turn it off in Style.
