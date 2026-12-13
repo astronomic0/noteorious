@@ -1,0 +1,20 @@
+appId: io.github.astronomic0.noteorious
+productName: Noteorious
+directories:
+  output: release
+  buildResources: public
+files:
+  - dist/main/**
+  - dist/desktop/**
+  - package.json
+mac:
+  category: public.app-category.productivity
+  icon: public/icon-1024.png
+  identity: "-" # ad-hoc signature: required to run on Apple Silicon
+  hardenedRuntime: false
+  artifactName: Noteorious-${version}-universal-mac.${ext}
+  target:
+    - target: dmg
+      arch: universal
+    - target: zip
+      arch: universal
