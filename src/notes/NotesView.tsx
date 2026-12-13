@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { inScope, NO_SCOPE, normalizeFolder, tagsFromInput, type Scope } from '../lib/organize';
 import { sounds } from '../lib/sound';
 import { ScopeBar } from '../ui/ScopeBar';
+import { Markdown } from './MarkdownView';
+import { continueList, toggleItem } from './markdown';
 import { ago, noteTitle, notePreview, searchNotes, sortNotes, wordCount, type Note, type Order } from './model';
 
 interface Props {
@@ -64,6 +66,11 @@ function Editor({ note, notes, edit, remove, pin, organise }: { note: Note; note
   const title = useRef<HTMLInputElement>(null);
   const body = useRef<HTMLTextAreaElement>(null);
   const [sure, setSure] = useState(false);
+  const [preview, setPreview] = useState(false);
+  const flip = () => {
+    setPreview((p) => !p);
+    sounds.tap();
+  };
   useEffect(() => {
     // A brand new note starts on its title; an existing one starts on its text.
     (note.title || note.body ? body : title).current?.focus();
@@ -113,19 +120,41 @@ function Editor({ note, notes, edit, remove, pin, organise }: { note: Note; note
           />
         </label>
       </div>
-      <textarea
-        ref={body}
-        className="note-body"
-        value={note.body}
-        placeholder="Start writing"
-        aria-label="Note"
-        spellCheck
-        onChange={(e) => edit(note.id, { body: e.target.value })}
-      />
+      {preview ? (
+        <div className="preview" tabIndex={0} onKeyDown={(e) => e.key === 'e' && !e.metaKey && flip()}>
+          <Markdown text={note.body} toggle={(line) => edit(note.id, { body: toggleItem(note.body, line) })} />
+        </div>
+      ) : (
+        <textarea
+          ref={body}
+          className="note-body"
+          value={note.body}
+          placeholder="Start writing. Use # for headings, - [ ] for a checklist, **bold**."
+          aria-label="Note"
+          spellCheck
+          onChange={(e) => edit(note.id, { body: e.target.value })}
+          onKeyDown={(e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'e') {
+              e.preventDefault();
+              return flip();
+            }
+            const el = e.currentTarget;
+            if (e.key !== 'Enter' || e.shiftKey || e.metaKey || e.ctrlKey || e.altKey || el.selectionStart !== el.selectionEnd || e.nativeEvent.isComposing) return;
+            const next = continueList(el.value, el.selectionStart);
+            if (!next) return;
+            e.preventDefault();
+            edit(note.id, { body: next.text });
+            requestAnimationFrame(() => el.setSelectionRange(next.caret, next.caret));
+          }}
+        />
+      )}
       <div className="editor-foot">
         <span>
           Edited {ago(note.updated)} · {wordCount(note.body)} {wordCount(note.body) === 1 ? 'word' : 'words'}
         </span>
+        <button className="text" title="Read it formatted, or go back to writing (⌘E)" onClick={flip}>
+          {preview ? 'Edit' : 'Preview'}
+        </button>
         <button className="text" title="Pin to the top of the list (P)" onClick={() => { pin(note.id); sounds.tap(); }}>
           {note.pinned ? 'Unpin' : 'Pin'}
         </button>

@@ -31,3 +31,7 @@ Press **P** with a note open, or click **Pin**, to keep it at the top of the lis
 ## Folders and tags
 
 With a note open, type a **Folder** and some **Tags** (like `#idea #work`) under its title. For a task, type them while adding it: `Buy milk #home @errands` becomes a task "Buy milk" tagged home and filed in the errands folder. A row of chips appears under the tabs once anything has a folder or tag: click a folder or a tag to show only those, click it again to go back, or click **Everything**. New notes and tasks made while a filter is on join that folder or tag. Search also looks at folders and tags.
+
+## Markdown and checklists
+
+Write in plain text and press **Preview** (or **⌘E**, or **E** once the preview is showing) to read it formatted. Supported: `# Heading` (up to three levels), `**bold**`, `*italic*`, `` `code` ``, fenced code blocks, `> quotes`, `---` lines, `- bullet` and `1. numbered` lists, web links (`[text](https://…)` or just a pasted address; they open in your browser), and checklists written as `- [ ] item`. In the preview, click a checkbox to tick it; the text underneath changes too. While writing, **Enter** at the end of a list line starts the next item, and Enter on an empty item ends the list.

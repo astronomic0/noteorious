@@ -21,6 +21,20 @@ Newest release goes at the top, in this shape:
 Leave out any section that has nothing in it.
 -->
 
+## 1.5.0 — 2026-12-13
+
+### Added
+
+- **Markdown preview.** Click **Preview** (or press ⌘E) to read a note with headings, bold, italic, code, quotes, lists and links. Click **Edit** to go back to writing.
+- **Checklists inside notes.** Write `- [ ] item`. In the preview, click a box to tick it off; the note's text is updated too.
+- **Lists that continue.** Press Enter at the end of a list line to start the next item, or on an empty item to finish the list.
+- Links open in your browser.
+
+### Changed
+
+- The list shows the words of a note's first line without Markdown marks like # and - [ ].
+- The Notes and To-dos tabs are centred in the window.
+
 ## 1.4.0 — 2026-12-13
 
 ### Added

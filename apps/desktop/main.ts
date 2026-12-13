@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { app, BrowserWindow, ipcMain, Menu, Notification, screen, session } from 'electron';
+import { app, BrowserWindow, ipcMain, Menu, Notification, screen, session, shell } from 'electron';
 import { usableBounds } from './bounds';
 import * as updater from './updater';
 
@@ -72,7 +72,11 @@ function createWindow() {
     }
   });
   window.on('closed', () => (window = null));
-  window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  // Web links in notes open in the browser; the window itself never opens anything.
+  window.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//i.test(url)) void shell.openExternal(url);
+    return { action: 'deny' };
+  });
   // The page may reload itself (after importing a backup) but never go elsewhere.
   window.webContents.on('will-navigate', (event) => {
     if (event.url !== window?.webContents.getURL()) event.preventDefault();

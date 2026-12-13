@@ -145,3 +145,23 @@ header { position: relative; }
 .badge { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px; font-size: 12px; background: color-mix(in srgb, var(--ink) 10%, transparent); opacity: 0.85; text-decoration: none; }
 .tasks .done .badge { text-decoration: none; }
 .todos .scope { width: min(560px, 100%); padding: 0; }
+
+/* Markdown */
+.preview { flex: 1; min-height: 0; overflow-y: auto; outline: none; user-select: text; font-size: 16px; line-height: 1.55; }
+.md { display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
+.md h1 { font-size: 30px; font-weight: 800; line-height: 1.15; }
+.md h2 { font-size: 23px; font-weight: 800; line-height: 1.2; }
+.md h3 { font-size: 18px; font-weight: 700; }
+.md a { color: var(--accent); }
+.md code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.md pre { padding: 12px 14px; border-radius: 14px; overflow-x: auto; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.md pre code { padding: 0; background: none; }
+.md blockquote { padding-left: 14px; box-shadow: inset 3px 0 0 var(--accent); opacity: 0.85; }
+.md hr { border: 0; height: 2px; background: color-mix(in srgb, var(--ink) 15%, transparent); }
+.md ul, .md ol { padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }
+.md ul.checks { list-style: none; padding-left: 0; }
+.md .checks li { display: flex; align-items: center; gap: 10px; }
+.md .checks .done span { opacity: 0.45; text-decoration: line-through; }
+.check.small { width: 22px; height: 22px; border-radius: 7px; font-size: 13px; }
+.tabs { margin: 0 auto; }
+@media (max-width: 760px) { .tabs { margin: 0; } }

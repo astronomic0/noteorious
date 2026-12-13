@@ -24,6 +24,8 @@ describe('titles and previews', () => {
   it('previews the first line that is not the title', () => {
     expect(notePreview({ title: 'T', body: 'one\ntwo' })).toBe('one');
     expect(notePreview({ title: '', body: 'one\ntwo' })).toBe('two');
+    expect(notePreview({ title: 'T', body: '- [ ] milk' })).toBe('milk');
+    expect(notePreview({ title: 'T', body: '# Plan' })).toBe('Plan');
   });
 });
 

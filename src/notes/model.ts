@@ -81,7 +81,8 @@ export function noteTitle(note: Pick<Note, 'title' | 'body'>): string {
 export function notePreview(note: Pick<Note, 'title' | 'body'>): string {
   const lines = note.body.split('\n').map((l) => l.trim()).filter(Boolean);
   const rest = note.title.trim() ? lines : lines.slice(1);
-  return (rest[0] ?? '').slice(0, 100);
+  // Show the words, not the Markdown marks.
+  return (rest[0] ?? '').replace(/^(#{1,3}\s+|>\s*|[-*+]\s+(\[[ xX]\]\s+)?)/, '').slice(0, 100);
 }
 
 export const wordCount = (text: string): number => (text.trim() ? text.trim().split(/\s+/).length : 0);

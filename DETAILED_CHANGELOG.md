@@ -2,6 +2,15 @@
 
 Reasoning and implementation notes behind each entry in `CHANGELOG.md`.
 
+## 1.5.0 — 2026-12-13
+
+- The Markdown reader (`src/notes/markdown.ts`) is about 100 lines and has no dependencies. It produces data (blocks and inline spans), which `MarkdownView.tsx` turns into React elements. Nothing is ever put into the page as raw HTML, so a note cannot run script. A bigger library would cover more of the spec, but it would also be the largest thing in the app and a new surface to audit.
+- Links are only made clickable for `http://` and `https://`; `[x](javascript:...)` stays as plain text (there is a test). In the Mac app, the window's open handler sends web links to the default browser with `shell.openExternal` and denies everything else; before this the handler denied all.
+- Each checklist item remembers its line number in the source, so ticking in the preview is a one-line text change (`toggleItem`) rather than a re-render of the whole text. Edge case: a list inside a fenced code block is not parsed as a list, so it cannot be ticked, which is intended.
+- Underscore emphasis only counts at a word edge, so `snake_case_names` are untouched. Italic with `*` needs a non-space just inside each star, so `2 * 3` is left alone.
+- `continueList` only acts when the caret is at the end of a list line with nothing selected. Everything else is left to the browser. The caret is set after the next frame because React re-renders the textarea with the new text.
+- Not done: tables, images, nested lists beyond plain indentation, and footnotes.
+
 ## 1.4.0 — 2026-12-13
 
 - Notes and tasks gain `folder` (one name, "" for none) and `tags` (up to 20). Both are read leniently, so data from 1.3.0 loads unchanged. Folders are flat on purpose: one level covers most uses, and a tag covers the rest.

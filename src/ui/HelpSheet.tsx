@@ -9,6 +9,8 @@ const SHORTCUTS: [keys: string, does: string][] = [
   ['P', 'Pin or unpin the open note'],
   ['O', 'Sort notes: Newest, Oldest, A–Z'],
   ['#tag @folder', 'Type these in a new task to tag and file it'],
+  ['⌘E', 'Preview or edit the open note'],
+  ['Enter', 'In a list or checklist, starts the next item'],
   ['T', 'Next theme'],
   ['M', 'Clicks on or off'],
   ['?', 'This panel'],
