@@ -21,6 +21,15 @@ Newest release goes at the top, in this shape:
 Leave out any section that has nothing in it.
 -->
 
+## 1.7.0 — 2026-12-13
+
+### Added
+
+- **Repeating tasks.** Add `~daily`, `~weekdays`, `~weekly`, `~monthly` or `~yearly`. Ticking one moves it to its next date instead of finishing it.
+- **Reminders.** Add a time after the date, like `Call mum ^fri@3pm`, and you get a notification and a sound when it is time. The Mac app reminds you even with its window closed.
+- **Time and Repeat when editing.** Double-click a task to set both.
+- Tasks show their time and a ↻ badge when they repeat.
+
 ## 1.6.0 — 2026-12-13
 
 ### Added

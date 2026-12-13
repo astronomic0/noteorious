@@ -5,7 +5,7 @@ describe('parseTasks', () => {
   it('copes with anything and drops empty or duplicate tasks', () => {
     expect(parseTasks(null)).toEqual([]);
     expect(parseTasks([7, { id: 'a', text: '  ' }, { id: 'b', text: 'x', done: true, created: 3 }, { id: 'b', text: 'dup' }])).toEqual([
-      { id: 'b', text: 'x', done: true, pinned: false, folder: '', tags: [], due: '', priority: 0, created: 3, doneAt: 3 },
+      { id: 'b', text: 'x', done: true, pinned: false, folder: '', tags: [], due: '', priority: 0, repeat: 'none', time: '', reminded: '', created: 3, doneAt: 3 },
     ]);
   });
 });
@@ -73,7 +73,7 @@ describe('dates', () => {
 describe('typed tasks', () => {
   const now = new Date(2026, 11, 13, 12);
   it('pulls out due date, priority, tags and folder', () => {
-    expect(extractTask('Pay rent ^fri !! #home @bills', now)).toEqual({ text: 'Pay rent', tags: ['home'], folder: 'bills', due: '2026-12-18', priority: 2 });
+    expect(extractTask('Pay rent ^fri !! #home @bills', now)).toEqual({ text: 'Pay rent', tags: ['home'], folder: 'bills', due: '2026-12-18', time: '', repeat: 'none', priority: 2 });
   });
   it('leaves unknown ^words and inline ! alone', () => {
     expect(extractTask('Wow! ^someday', now)).toMatchObject({ text: 'Wow! ^someday', due: '', priority: 0 });
@@ -88,5 +88,59 @@ describe('typed tasks', () => {
     expect(filterTasks(all, 'Today', '2026-12-13').map((x) => x.id)).toEqual(['old', 'now']);
     expect(filterTasks(all, 'Upcoming', '2026-12-13').map((x) => x.id)).toEqual(['next']);
     expect(dueCount(all, '2026-12-13')).toEqual({ overdue: 1, today: 1 });
+  });
+});
+
+import { addMonths, nextDue, parseTime } from '../src/lib/dates';
+import { complete, dueReminders, markReminded } from '../src/tasks/model';
+
+describe('repeating', () => {
+  it('moves to the next date after today', () => {
+    expect(nextDue('2026-12-13', 'daily', '2026-12-13')).toBe('2026-12-14');
+    expect(nextDue('2026-12-01', 'daily', '2026-12-13')).toBe('2026-12-14');
+    expect(nextDue('2026-12-01', 'weekly', '2026-12-13')).toBe('2026-12-15');
+    expect(nextDue('2026-12-18', 'weekly', '2026-12-13')).toBe('2026-12-25');
+    expect(nextDue('2026-12-11', 'weekdays', '2026-12-11')).toBe('2026-12-14'); // Friday -> Monday
+    expect(nextDue('2026-01-31', 'monthly', '2026-01-31')).toBe('2026-02-28');
+    expect(nextDue('2028-02-29', 'yearly', '2028-02-29')).toBe('2029-02-28');
+    expect(nextDue('', 'daily', '2026-12-13')).toBe('2026-12-14');
+  });
+  it('clamps month ends', () => {
+    expect(addMonths('2026-01-31', 1)).toBe('2026-02-28');
+    expect(addMonths('2026-12-15', 2)).toBe('2027-02-15');
+  });
+  it('comes back instead of finishing', () => {
+    const t = { ...newTask('water plants', 1), due: '2026-12-13', repeat: 'weekly' as const, reminded: 'x' };
+    const out = complete(t, new Date(2026, 11, 13, 9));
+    expect(out.again).toBe(true);
+    expect(out.task).toMatchObject({ done: false, due: '2026-12-20', reminded: '' });
+    expect(complete(newTask('one-off', 1), new Date()).task.done).toBe(true);
+  });
+});
+
+describe('times and reminders', () => {
+  it('reads times', () => {
+    expect(parseTime('3pm')).toBe('15:00');
+    expect(parseTime('3:30pm')).toBe('15:30');
+    expect(parseTime('12am')).toBe('00:00');
+    expect(parseTime('12pm')).toBe('12:00');
+    expect(parseTime('15:00')).toBe('15:00');
+    expect(parseTime('9')).toBe('');
+    expect(parseTime('13pm')).toBe('');
+    expect(parseTime('25:00')).toBe('');
+  });
+  it('reads them from typed tasks, and a repeat gets a date', () => {
+    const now = new Date(2026, 11, 13, 12);
+    expect(extractTask('Call mum ^fri@3pm', now)).toMatchObject({ text: 'Call mum', due: '2026-12-18', time: '15:00' });
+    expect(extractTask('Stretch ~daily', now)).toMatchObject({ text: 'Stretch', repeat: 'daily', due: '2026-12-13' });
+    expect(extractTask('Bad ^fri@99', now)).toMatchObject({ text: 'Bad ^fri@99', due: '' });
+  });
+  it('fires once, only inside the window', () => {
+    const t = { ...newTask('x', 1), due: '2026-12-13', time: '15:00' };
+    expect(dueReminders([t], new Date(2026, 11, 13, 14, 59))).toHaveLength(0);
+    expect(dueReminders([t], new Date(2026, 11, 13, 15, 0))).toHaveLength(1);
+    expect(dueReminders([markReminded(t)], new Date(2026, 11, 13, 15, 5))).toHaveLength(0);
+    expect(dueReminders([t], new Date(2026, 11, 14, 9, 0))).toHaveLength(0); // too old
+    expect(dueReminders([{ ...t, done: true }], new Date(2026, 11, 13, 15, 5))).toHaveLength(0);
   });
 });

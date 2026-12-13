@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ACCENTS } from './lib/settings';
 import { setSound, sounds } from './lib/sound';
 import { useDark } from './lib/useDark';
@@ -9,8 +9,9 @@ import { HelpSheet } from './ui/HelpSheet';
 import { useShortcuts } from './ui/useShortcuts';
 import { UpdateButton } from './UpdateButton';
 import { TodosView } from './tasks/TodosView';
-import { extractTask, newTask, parseTasks, toggle } from './tasks/model';
+import { complete, dueReminders, extractTask, markReminded, newTask, parseTasks, type TaskChange } from './tasks/model';
 import { NotesView } from './notes/NotesView';
+import { allowNotifications, notify } from './lib/notify';
 import { NO_SCOPE, type Scope } from './lib/organize';
 import { newNote, ORDERS, parseNotes } from './notes/model';
 
@@ -72,23 +73,38 @@ export function App() {
     setSelected(null);
   };
   const addTask = (text: string) => {
-    const { text: clean, tags, folder, due, priority } = extractTask(text);
+    const { text: clean, tags, folder, due, time, repeat, priority } = extractTask(text);
     if (!clean) return;
     const task = newTask(clean);
-    setTasks((all) => [...all, { ...task, due, priority, tags: tags.length ? tags : scope.tag ? [scope.tag] : [], folder: folder || (scope.folder ?? '') }]);
+    if (time) allowNotifications();
+    setTasks((all) => [...all, { ...task, due, time, repeat, priority, tags: tags.length ? tags : scope.tag ? [scope.tag] : [], folder: folder || (scope.folder ?? '') }]);
   };
   const organiseNote = (id: string, change: { folder?: string; tags?: string[] }) =>
     setNotes((all) => all.map((n) => (n.id === id ? { ...n, ...change } : n)));
-  const toggleTask = (id: string) => setTasks((all) => all.map((t) => (t.id === id ? toggle(t) : t)));
-  const editTask = (id: string, change: { text: string; due: string; priority: 0 | 1 | 2 | 3 }) => {
-    const { text: clean, tags, folder, due, priority } = extractTask(change.text);
+  const toggleTask = (id: string) => setTasks((all) => all.map((t) => (t.id === id ? complete(t).task : t)));
+  const editTask = (id: string, change: TaskChange) => {
+    const { text: clean, tags, folder, due, time, repeat, priority } = extractTask(change.text);
     if (!clean) return;
+    if (time || change.time) allowNotifications();
     setTasks((all) =>
-      all.map((t) =>
-        t.id === id
-          ? { ...t, text: clean.slice(0, 500), tags: [...new Set([...t.tags, ...tags])], folder: folder || t.folder, due: due || change.due, priority: priority || change.priority }
-          : t,
-      ),
+      all.map((t) => {
+        if (t.id !== id) return t;
+        const nextDue = due || change.due;
+        const nextTime = due ? time : change.time;
+        // A reminder is only re-armed when its date or time changed.
+        const rearm = nextDue !== t.due || nextTime !== t.time;
+        return {
+          ...t,
+          text: clean.slice(0, 500),
+          tags: [...new Set([...t.tags, ...tags])],
+          folder: folder || t.folder,
+          due: nextDue,
+          time: nextDue ? nextTime : '',
+          repeat: nextDue ? (repeat !== 'none' ? repeat : change.repeat) : 'none',
+          priority: priority || change.priority,
+          reminded: rearm ? '' : t.reminded,
+        };
+      }),
     );
   };
   const removeTask = (id: string) => setTasks((all) => all.filter((t) => t.id !== id));
@@ -101,6 +117,23 @@ export function App() {
   const pinTask = (id: string) => setTasks((all) => all.map((t) => (t.id === id ? { ...t, pinned: !t.pinned } : t)));
   const cycleOrder = () => update((s) => ({ order: ORDERS[(ORDERS.indexOf(s.order) + 1) % ORDERS.length]! }));
   const toggleSound = () => update((s) => ({ sound: !s.sound }));
+
+  // Check for reminders now and every 20 seconds. Each one fires once.
+  const latest = useRef(tasks);
+  latest.current = tasks;
+  useEffect(() => {
+    const check = () => {
+      const due = dueReminders(latest.current);
+      if (due.length === 0) return;
+      due.forEach((t) => notify('Reminder', t.text));
+      sounds.ring(settings.pack);
+      const ids = new Set(due.map((t) => t.id));
+      setTasks((all) => all.map((t) => (ids.has(t.id) ? markReminded(t) : t)));
+    };
+    check();
+    const timer = setInterval(check, 20_000);
+    return () => clearInterval(timer);
+  }, [setTasks, settings.pack]);
 
   useShortcuts({
     t: nextTheme,

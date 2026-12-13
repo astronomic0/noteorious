@@ -41,3 +41,9 @@ Write in plain text and press **Preview** (or **⌘E**, or **E** once the previe
 Type them while adding a task: `Pay rent ^fri !! #home`. After **^** you can write `today`, `tomorrow`, a weekday (`fri` or `friday`, the next one), `+3` (three days from now), `12/25` (the next 25 December) or `2026-12-25`. **!**, **!!** and **!!!** set low, medium and high priority. To change them later, double-click the task (or click its date), pick a date and priority, and press **Save**.
 
 Open tasks are ordered: pinned first, then earliest due date (tasks with no date last), then higher priority, then the order added. **Today** shows what is due today or overdue and **Upcoming** shows what is due later. The line under the big number tells you how many are overdue or due today.
+
+## Repeating tasks and reminders
+
+Add **~daily**, **~weekdays**, **~weekly**, **~monthly** or **~yearly** to a task (`Water plants ~weekly ^sat`), or choose **Repeat** when editing. Ticking a repeating task does not finish it: it moves to its next date (the first one after today). A repeating task with no date starts today.
+
+Add a time after the date with **@**: `Call mum ^fri@3pm` (also `@15:00`, `@3:30pm`; `^@3pm` means today). When the time comes you get a notification and a sound. Each reminder fires once; reminders more than twelve hours old are skipped, so opening the app after a week away is quiet. The Mac app keeps checking when its window is closed (quit with ⌘Q to stop). In a browser, allow notifications when asked and keep the tab open.

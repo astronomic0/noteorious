@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { inScope, type Scope } from '../lib/organize';
-import { describeDue } from '../lib/dates';
+import { describeDue, formatTime, REPEATS, type Repeat } from '../lib/dates';
 import { sounds } from '../lib/sound';
 import { ScopeBar } from '../ui/ScopeBar';
-import { counts, dueCount, filterTasks, FILTERS, searchTasks, sortTasks, type Filter, type Task } from './model';
+import { counts, dueCount, filterTasks, FILTERS, searchTasks, sortTasks, type Filter, type Task, type TaskChange } from './model';
 
 interface Props {
   tasks: Task[];
@@ -14,7 +14,7 @@ interface Props {
   pin: (id: string) => void;
   add: (text: string) => void;
   toggle: (id: string) => void;
-  edit: (id: string, change: { text: string; due: string; priority: 0 | 1 | 2 | 3 }) => void;
+  edit: (id: string, change: TaskChange) => void;
   remove: (id: string) => void;
   clearDone: () => void;
 }
@@ -79,7 +79,8 @@ export function TodosView({ tasks, query, scope, setScope, openTag, pin, add, to
                 <span className="task-text" title="Double-click to edit" onDoubleClick={() => setEditing(t.id)}>
                   {t.priority > 0 && <b className={`prio p${t.priority}`} title={['', 'Low', 'Medium', 'High'][t.priority] + ' priority'}>{'!'.repeat(t.priority)}</b>}{' '}
                   {t.text}
-                  {t.due && !t.done && <button className={`badge due ${describeDue(t.due).state}`} onClick={() => setEditing(t.id)}>{describeDue(t.due).label}</button>}
+                  {t.due && !t.done && <button className={`badge due ${describeDue(t.due).state}`} onClick={() => setEditing(t.id)}>{describeDue(t.due).label}{t.time ? ` ${formatTime(t.time)}` : ''}</button>}
+                  {t.repeat !== 'none' && <button className="badge" title={`Repeats ${t.repeat}`} onClick={() => setEditing(t.id)}>↻ {t.repeat}</button>}
                   {t.folder && <button className="badge" onClick={() => setScope({ ...scope, folder: t.folder })}>{t.folder}</button>}
                   {t.tags.map((tag) => <button key={tag} className="badge" onClick={() => openTag(tag)}>#{tag}</button>)}
                 </span>
@@ -98,11 +99,13 @@ export function TodosView({ tasks, query, scope, setScope, openTag, pin, add, to
   );
 }
 
-function TaskEditor({ task, save, cancel }: { task: Task; save: (change: { text: string; due: string; priority: 0 | 1 | 2 | 3 }) => void; cancel: () => void }) {
+function TaskEditor({ task, save, cancel }: { task: Task; save: (change: TaskChange) => void; cancel: () => void }) {
   const [text, setText] = useState(task.text);
   const [due, setDue] = useState(task.due);
   const [priority, setPriority] = useState(task.priority);
-  const commit = () => save({ text: text.trim() || task.text, due, priority });
+  const [time, setTime] = useState(task.time);
+  const [repeat, setRepeat] = useState<Repeat>(task.repeat);
+  const commit = () => save({ text: text.trim() || task.text, due, time: due ? time : '', priority, repeat: due ? repeat : 'none' });
   return (
     <form
       className="task-editor"
@@ -117,6 +120,16 @@ function TaskEditor({ task, save, cancel }: { task: Task; save: (change: { text:
         Due
         <input type="date" value={due} aria-label="Due date" onChange={(e) => setDue(e.target.value)} />
         {due && <button type="button" className="text" onClick={() => setDue('')}>Clear</button>}
+      </label>
+      <label>
+        At
+        <input type="time" value={due ? time : ''} disabled={!due} aria-label="Reminder time" onChange={(e) => setTime(e.target.value)} />
+      </label>
+      <label>
+        Repeat
+        <select value={repeat} disabled={!due} aria-label="Repeat" onChange={(e) => setRepeat(e.target.value as Repeat)}>
+          {REPEATS.map((r) => <option key={r} value={r}>{r === 'none' ? 'Never' : r[0]!.toUpperCase() + r.slice(1)}</option>)}
+        </select>
       </label>
       <label>
         Priority

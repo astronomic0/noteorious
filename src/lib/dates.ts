@@ -52,6 +52,70 @@ export function parseDue(word: string, now: Date = new Date()): string {
   return '';
 }
 
+export function addMonths(iso: string, months: number): string {
+  const d = fromIso(iso);
+  const day = d.getDate();
+  d.setDate(1);
+  d.setMonth(d.getMonth() + months);
+  // 31 January plus a month is the end of February, not March.
+  const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  d.setDate(Math.min(day, last));
+  return isoDate(d);
+}
+
+export const REPEATS = ['none', 'daily', 'weekdays', 'weekly', 'monthly', 'yearly'] as const;
+export type Repeat = (typeof REPEATS)[number];
+
+const isWeekend = (iso: string) => [0, 6].includes(fromIso(iso).getDay());
+
+/** The first occurrence after both the old due date and today, so a task left for weeks does not pile up. */
+export function nextDue(due: string, repeat: Repeat, today: string): string {
+  if (repeat === 'none') return due;
+  const from = due && due > today ? due : due || today;
+  let next = from;
+  for (let step = 1; step <= 4000; step++) {
+    if (repeat === 'daily') next = addDays(from, step);
+    else if (repeat === 'weekly') next = addDays(from, 7 * step);
+    else if (repeat === 'monthly') next = addMonths(from, step);
+    else if (repeat === 'yearly') next = addMonths(from, 12 * step);
+    else {
+      next = addDays(next, 1);
+      while (isWeekend(next)) next = addDays(next, 1);
+    }
+    if (next > today) return next;
+  }
+  return next;
+}
+
+/** Reads "3pm", "3:30pm", "15:00" or "9am" as "HH:MM". Empty if it is not a time. */
+export function parseTime(word: string): string {
+  const m = /^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i.exec(word.trim());
+  if (!m) return '';
+  let hours = Number(m[1]);
+  const minutes = Number(m[2] ?? 0);
+  const suffix = m[3]?.toLowerCase();
+  if (minutes > 59) return '';
+  if (suffix) {
+    if (hours < 1 || hours > 12) return '';
+    hours = (hours % 12) + (suffix === 'pm' ? 12 : 0);
+  } else if (hours > 23 || (!m[2] && !suffix)) {
+    return '';
+  }
+  return `${pad(hours)}:${pad(minutes)}`;
+}
+
+export const isTime = (value: unknown): value is string => typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+
+/** The moment a due date and time fall on, in local time. */
+export const momentOf = (due: string, time: string): Date => {
+  const d = fromIso(due);
+  const [h, m] = time.split(':').map(Number) as [number, number];
+  d.setHours(h, m, 0, 0);
+  return d;
+};
+
+export const formatTime = (time: string): string => momentOf('2000-01-01', time).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+
 export type DueState = 'overdue' | 'today' | 'soon' | 'later';
 
 /** A short label for a due date and how urgent it is. */

@@ -2,6 +2,15 @@
 
 Reasoning and implementation notes behind each entry in `CHANGELOG.md`.
 
+## 1.7.0 — 2026-12-13
+
+- Repeating is decided by `complete` in `src/tasks/model.ts`. A repeating task is never marked done: its due date moves to the first occurrence after today (and after its old date), so a daily task you ignore for a week comes back tomorrow rather than as seven overdue copies. Weekly and daily steps are date arithmetic; monthly and yearly step from the original date and clamp to the end of the month, so 31 January becomes 28 February and then 31 March, not the 28th forever.
+- Why a tick does not log history: a finished-tasks list for repeating tasks would need a second record per completion. It is simpler, and matches how most people use these, to let the task roll forward. A history could be added later.
+- Reminders are a time of day (`HH:MM`) on the due date, valid only when there is a due date. `reminded` stores the due moment last notified, so a reminder fires once, and changing the date or time (or ticking a repeating task) re-arms it, while editing only the text does not.
+- The page checks every 20 seconds. The Mac window is created with `backgroundThrottling: false` and closing only hides it, so timers keep running; this is how the earlier apps fire alarms and alerts. Only reminders from the last 12 hours fire, so launching after a long absence does not produce a burst of old notifications; those tasks just show as overdue.
+- Notifications go through the main process in the Mac app (the page may not ask for the permission itself) and through `Notification` on the web, which asks once when a time is first set.
+- Typed syntax: `^fri@3pm` (date and time together, so `@` is not mistaken for a folder), `~weekly`. An unknown `~word` is left in the text. `^bad@99` is left whole too.
+
 ## 1.6.0 — 2026-12-13
 
 - Due dates are stored as local "YYYY-MM-DD" text (`src/lib/dates.ts`), not timestamps, so "due Friday" is Friday wherever the Mac is and whatever the time zone. Comparisons are plain string comparisons, which sort correctly in this format. `isIso` rejects impossible dates such as 29 February in a non-leap year.
