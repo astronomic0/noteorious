@@ -21,6 +21,16 @@ Newest release goes at the top, in this shape:
 Leave out any section that has nothing in it.
 -->
 
+## 1.8.0 — 2026-12-13
+
+### Added
+
+- **Style panel.** Press , or click **Style** for themes, accent colours and sound packs in one place.
+- **Your own themes.** Start from any theme, change its colours, name it, delete it. A warning shows if the text would be hard to read.
+- **Accent colours.** Eight to choose from, or keep each theme's own.
+- **Back up and restore.** Save your notes, tasks, themes and settings to a file and bring them back, on this Mac or another.
+- **Export as Markdown.** One `.md` file with all your notes and a checklist of your tasks.
+
 ## 1.7.0 — 2026-12-13
 
 ### Added

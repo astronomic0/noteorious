@@ -2,6 +2,15 @@
 
 Reasoning and implementation notes behind each entry in `CHANGELOG.md`.
 
+## 1.8.0 — 2026-12-13
+
+- Backup is a JSON file `{ app: "noteorious", format: 1, data: { settings, themes, notes, tasks } }`. Every section is run back through the same parser that reads saved data (`parseSettings`, `parseThemes`, `parseNotes`, `parseTasks`), so a hand-edited or damaged file cannot put bad values into the app. The whole file is checked before anything is written, and a file from another Noteorious-style app (wrong `app`) is refused with a plain message.
+- Restoring merges rather than replaces notes and tasks (`mergeById`): items with the same id take the file's version, others stay, and new ones are added at the end. Losing a day's notes to an old backup would be worse than a duplicate. Settings and themes do replace, since there is only one set. The page reloads after a restore so every part of the app reads the new data.
+- Only the four sections above are saved; the shared filter, search text and selected note are session state.
+- The Markdown export (`src/notes/export.ts`) writes each note as a `#` heading with a folder and tags line, then its text, separated by `---`, then a task checklist with due date, repeat, folder and tags in brackets. Notes with no title use their first line as the heading and drop it from the body so it is not repeated.
+- Looks (saved bundles of theme, sound and units) from Weather or Not are not here: Noteorious has too few settings to be worth bundling.
+- The Style panel is the Weather or Not one with the weather, screensaver and menu bar parts removed.
+
 ## 1.7.0 — 2026-12-13
 
 - Repeating is decided by `complete` in `src/tasks/model.ts`. A repeating task is never marked done: its due date moves to the first occurrence after today (and after its old date), so a daily task you ignore for a week comes back tomorrow rather than as seven overdue copies. Weekly and daily steps are date arithmetic; monthly and yearly step from the original date and clamp to the end of the month, so 31 January becomes 28 February and then 31 March, not the 28th forever.

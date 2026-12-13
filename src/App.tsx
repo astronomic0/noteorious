@@ -5,6 +5,7 @@ import { useDark } from './lib/useDark';
 import { usePersisted } from './lib/usePersisted';
 import { useSettings } from './lib/useSettings';
 import { BUILT_IN, isDark, parseThemes, resolveTheme, textOn } from './theme/themes';
+import { StyleSheet } from './presets/StyleSheet';
 import { HelpSheet } from './ui/HelpSheet';
 import { useShortcuts } from './ui/useShortcuts';
 import { UpdateButton } from './UpdateButton';
@@ -21,10 +22,11 @@ type Mode = (typeof MODES)[number];
 export function App() {
   const [settings, update] = useSettings();
   const systemDark = useDark();
-  const [themes] = usePersisted('themes', parseThemes);
+  const [themes, setThemes] = usePersisted('themes', parseThemes);
   const [mode, setMode] = useState<Mode>('Notes');
   const [from, setFrom] = useState(1);
   const [help, setHelp] = useState(false);
+  const [styleOpen, setStyleOpen] = useState(false);
   const [notes, setNotes] = usePersisted('notes', parseNotes);
   const [tasks, setTasks] = usePersisted('tasks', parseTasks);
   const [query, setQuery] = useState('');
@@ -144,6 +146,7 @@ export function App() {
     p: () => (mode === 'Notes' && selected ? pinNote(selected) : undefined),
     o: cycleOrder,
     '/': () => document.getElementById('search')?.focus(),
+    ',': () => setStyleOpen(true),
     '?': () => setHelp(true),
   });
 
@@ -197,11 +200,13 @@ export function App() {
         <span className="version">v{__APP_VERSION__}</span>
         <UpdateButton />
         <nav className="chrome" aria-label="Settings">
+          {text('Style', () => setStyleOpen(true), 'Themes, accents, sounds, backup (,)')}
           {text('Theme', nextTheme, 'Next theme (T)')}
           {text(settings.sound ? 'Sound on' : 'Sound off', toggleSound, 'Clicks on or off (M)')}
           {text('?', () => setHelp(true), 'Help (?)')}
         </nav>
       </footer>
+      {styleOpen && <StyleSheet settings={settings} update={update} theme={theme} themes={themes} setThemes={setThemes} notes={notes} tasks={tasks} onClose={() => setStyleOpen(false)} />}
       {help && <HelpSheet onClose={() => setHelp(false)} />}
     </div>
   );

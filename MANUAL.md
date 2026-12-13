@@ -47,3 +47,11 @@ Open tasks are ordered: pinned first, then earliest due date (tasks with no date
 Add **~daily**, **~weekdays**, **~weekly**, **~monthly** or **~yearly** to a task (`Water plants ~weekly ^sat`), or choose **Repeat** when editing. Ticking a repeating task does not finish it: it moves to its next date (the first one after today). A repeating task with no date starts today.
 
 Add a time after the date with **@**: `Call mum ^fri@3pm` (also `@15:00`, `@3:30pm`; `^@3pm` means today). When the time comes you get a notification and a sound. Each reminder fires once; reminders more than twelve hours old are skipped, so opening the app after a week away is quiet. The Mac app keeps checking when its window is closed (quit with ⌘Q to stop). In a browser, allow notifications when asked and keep the tab open.
+
+## Style
+
+Press **,** or click **Style**. Pick a **theme** (or **Auto** to follow the Mac), then **+ Make my own from this** to change its colours; a warning appears if the text would be hard to read. Choose an **accent** colour, a **sound pack** (Mechanical, Arcade, Soft) and turn clicks on or off.
+
+## Backup and export
+
+In Style, **Back up to a file** saves your notes, tasks, themes and settings as one file. **Restore from a file** adds the notes and tasks in it to yours (an item with the same id is replaced by the file's) and replaces your themes and settings. **Export as Markdown** saves all notes and a checklist of your tasks as a `.md` file you can open anywhere. Your data lives only on this device, so back up now and then.
