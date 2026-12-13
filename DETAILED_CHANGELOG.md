@@ -2,6 +2,16 @@
 
 Reasoning and implementation notes behind each entry in `CHANGELOG.md`.
 
+## 1.6.0 — 2026-12-13
+
+- Due dates are stored as local "YYYY-MM-DD" text (`src/lib/dates.ts`), not timestamps, so "due Friday" is Friday wherever the Mac is and whatever the time zone. Comparisons are plain string comparisons, which sort correctly in this format. `isIso` rejects impossible dates such as 29 February in a non-leap year.
+- `parseDue` is a pure function of the typed word and a given "now", so every case (weekday names, `+3`, `12/25` rolling to next year, invalid input) is tested with a fixed date. A weekday always means the next one: on a Sunday, `sun` is a week away, because a task you type today for today would say `today`.
+- Unknown `^words` are left in the text rather than dropped, so nothing typed is silently lost. A `!` inside a word ("Wow!") is not a priority; only a standalone `!`, `!!` or `!!!`.
+- Priority is 0 to 3 and read strictly (anything else becomes 0). Both new fields default for tasks saved by 1.5.0.
+- Sorting: finished tasks sink; among open ones, pinned first, then due date (none last), then priority, then creation order. Due date outranks priority on purpose: a dated task is a commitment, priority only breaks ties.
+- Today includes overdue tasks, as in most task apps, so nothing falls through the gap between Today and Upcoming. "Today" and "Overdue" counts use the date when the screen draws; a screen left open past midnight updates on the next change.
+- Not done: reminders and repeating tasks (1.7.0), times of day.
+
 ## 1.5.0 — 2026-12-13
 
 - The Markdown reader (`src/notes/markdown.ts`) is about 100 lines and has no dependencies. It produces data (blocks and inline spans), which `MarkdownView.tsx` turns into React elements. Nothing is ever put into the page as raw HTML, so a note cannot run script. A bigger library would cover more of the spec, but it would also be the largest thing in the app and a new surface to audit.

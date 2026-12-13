@@ -21,6 +21,20 @@ Newest release goes at the top, in this shape:
 Leave out any section that has nothing in it.
 -->
 
+## 1.6.0 — 2026-12-13
+
+### Added
+
+- **Due dates.** Type `Pay rent ^fri` (or ^today, ^tomorrow, ^+3, ^12/25) when adding a task, or double-click a task to pick a date. Tasks show Today, Tomorrow, a weekday or a date, and overdue ones turn red.
+- **Priorities.** `!`, `!!` or `!!!` for low, medium and high, or pick one when editing.
+- **Today and Upcoming.** Two new filters: **Today** shows what is due today or overdue, **Upcoming** what is due later.
+- **A heads-up under the big number.** It says how many tasks are overdue or due today.
+
+### Changed
+
+- Open tasks are now ordered pinned first, then by due date, then by priority, then by the order added.
+- Editing a task now has its own row with a date, a priority, Save and Cancel.
+
 ## 1.5.0 — 2026-12-13
 
 ### Added

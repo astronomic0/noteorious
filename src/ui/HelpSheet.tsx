@@ -8,7 +8,7 @@ const SHORTCUTS: [keys: string, does: string][] = [
   ['/', 'Search notes and tasks (Esc clears)'],
   ['P', 'Pin or unpin the open note'],
   ['O', 'Sort notes: Newest, Oldest, A–Z'],
-  ['#tag @folder', 'Type these in a new task to tag and file it'],
+  ['^fri !! #tag @folder', 'Type these in a task: due date (^today, ^tomorrow, ^fri, ^+3, ^12/25), priority (! to !!!), tag, folder'],
   ['⌘E', 'Preview or edit the open note'],
   ['Enter', 'In a list or checklist, starts the next item'],
   ['T', 'Next theme'],

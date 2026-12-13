@@ -35,3 +35,9 @@ With a note open, type a **Folder** and some **Tags** (like `#idea #work`) under
 ## Markdown and checklists
 
 Write in plain text and press **Preview** (or **⌘E**, or **E** once the preview is showing) to read it formatted. Supported: `# Heading` (up to three levels), `**bold**`, `*italic*`, `` `code` ``, fenced code blocks, `> quotes`, `---` lines, `- bullet` and `1. numbered` lists, web links (`[text](https://…)` or just a pasted address; they open in your browser), and checklists written as `- [ ] item`. In the preview, click a checkbox to tick it; the text underneath changes too. While writing, **Enter** at the end of a list line starts the next item, and Enter on an empty item ends the list.
+
+## Due dates and priorities
+
+Type them while adding a task: `Pay rent ^fri !! #home`. After **^** you can write `today`, `tomorrow`, a weekday (`fri` or `friday`, the next one), `+3` (three days from now), `12/25` (the next 25 December) or `2026-12-25`. **!**, **!!** and **!!!** set low, medium and high priority. To change them later, double-click the task (or click its date), pick a date and priority, and press **Save**.
+
+Open tasks are ordered: pinned first, then earliest due date (tasks with no date last), then higher priority, then the order added. **Today** shows what is due today or overdue and **Upcoming** shows what is due later. The line under the big number tells you how many are overdue or due today.

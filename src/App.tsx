@@ -9,9 +9,9 @@ import { HelpSheet } from './ui/HelpSheet';
 import { useShortcuts } from './ui/useShortcuts';
 import { UpdateButton } from './UpdateButton';
 import { TodosView } from './tasks/TodosView';
-import { newTask, parseTasks, toggle } from './tasks/model';
+import { extractTask, newTask, parseTasks, toggle } from './tasks/model';
 import { NotesView } from './notes/NotesView';
-import { NO_SCOPE, extractTokens, type Scope } from './lib/organize';
+import { NO_SCOPE, type Scope } from './lib/organize';
 import { newNote, ORDERS, parseNotes } from './notes/model';
 
 const MODES = ['Notes', 'To-dos'] as const;
@@ -72,18 +72,24 @@ export function App() {
     setSelected(null);
   };
   const addTask = (text: string) => {
-    const { text: clean, tags, folder } = extractTokens(text);
+    const { text: clean, tags, folder, due, priority } = extractTask(text);
     if (!clean) return;
     const task = newTask(clean);
-    setTasks((all) => [...all, { ...task, tags: tags.length ? tags : scope.tag ? [scope.tag] : [], folder: folder || (scope.folder ?? '') }]);
+    setTasks((all) => [...all, { ...task, due, priority, tags: tags.length ? tags : scope.tag ? [scope.tag] : [], folder: folder || (scope.folder ?? '') }]);
   };
   const organiseNote = (id: string, change: { folder?: string; tags?: string[] }) =>
     setNotes((all) => all.map((n) => (n.id === id ? { ...n, ...change } : n)));
   const toggleTask = (id: string) => setTasks((all) => all.map((t) => (t.id === id ? toggle(t) : t)));
-  const editTask = (id: string, text: string) => {
-    const { text: clean, tags, folder } = extractTokens(text);
+  const editTask = (id: string, change: { text: string; due: string; priority: 0 | 1 | 2 | 3 }) => {
+    const { text: clean, tags, folder, due, priority } = extractTask(change.text);
     if (!clean) return;
-    setTasks((all) => all.map((t) => (t.id === id ? { ...t, text: clean.slice(0, 500), tags: [...new Set([...t.tags, ...tags])], folder: folder || t.folder } : t)));
+    setTasks((all) =>
+      all.map((t) =>
+        t.id === id
+          ? { ...t, text: clean.slice(0, 500), tags: [...new Set([...t.tags, ...tags])], folder: folder || t.folder, due: due || change.due, priority: priority || change.priority }
+          : t,
+      ),
+    );
   };
   const removeTask = (id: string) => setTasks((all) => all.filter((t) => t.id !== id));
   const clearDone = () => setTasks((all) => all.filter((t) => !t.done));
