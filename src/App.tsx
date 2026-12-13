@@ -8,6 +8,8 @@ import { BUILT_IN, isDark, parseThemes, resolveTheme, textOn } from './theme/the
 import { HelpSheet } from './ui/HelpSheet';
 import { useShortcuts } from './ui/useShortcuts';
 import { UpdateButton } from './UpdateButton';
+import { TodosView } from './tasks/TodosView';
+import { newTask, parseTasks, toggle } from './tasks/model';
 import { NotesView } from './notes/NotesView';
 import { newNote, parseNotes } from './notes/model';
 
@@ -22,6 +24,7 @@ export function App() {
   const [from, setFrom] = useState(1);
   const [help, setHelp] = useState(false);
   const [notes, setNotes] = usePersisted('notes', parseNotes);
+  const [tasks, setTasks] = usePersisted('tasks', parseTasks);
   const [selected, setSelected] = useState<string | null>(null);
 
   const theme = resolveTheme(settings.theme, themes, systemDark);
@@ -65,6 +68,15 @@ export function App() {
     setNotes((all) => all.filter((n) => n.id !== id));
     setSelected(null);
   };
+  const addTask = (text: string) => setTasks((all) => [...all, newTask(text)]);
+  const toggleTask = (id: string) => setTasks((all) => all.map((t) => (t.id === id ? toggle(t) : t)));
+  const editTask = (id: string, text: string) => setTasks((all) => all.map((t) => (t.id === id ? { ...t, text: text.trim().slice(0, 500) } : t)));
+  const removeTask = (id: string) => setTasks((all) => all.filter((t) => t.id !== id));
+  const clearDone = () => setTasks((all) => all.filter((t) => !t.done));
+  const focusTask = () => {
+    showMode('To-dos');
+    setTimeout(() => document.getElementById('task-input')?.focus(), 0);
+  };
   const toggleSound = () => update((s) => ({ sound: !s.sound }));
 
   useShortcuts({
@@ -72,7 +84,7 @@ export function App() {
     m: toggleSound,
     n: () => showMode('Notes'),
     d: () => showMode('To-dos'),
-    a: () => (mode === 'Notes' ? addNote() : undefined),
+    a: () => (mode === 'Notes' ? addNote() : focusTask()),
     '?': () => setHelp(true),
   });
 
@@ -104,12 +116,7 @@ export function App() {
         {mode === 'Notes' ? (
           <NotesView notes={notes} selected={selected} select={setSelected} edit={editNote} add={addNote} remove={removeNote} />
         ) : (
-          <main>
-            <div className="stage">
-              <div className="big" style={{ '--length': 6 } as React.CSSProperties}>To-dos</div>
-              <p className="sub">Nothing here yet.</p>
-            </div>
-          </main>
+          <TodosView tasks={tasks} add={addTask} toggle={toggleTask} edit={editTask} remove={removeTask} clearDone={clearDone} />
         )}
       </div>
       <footer>

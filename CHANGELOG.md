@@ -21,6 +21,14 @@ Newest release goes at the top, in this shape:
 Leave out any section that has nothing in it.
 -->
 
+## 1.2.0 — 2026-12-13
+
+### Added
+
+- **To-dos.** Press A on the To-dos screen, type a task and press Enter. Click the box to tick it off (it clicks), double-click the text to edit, × to delete.
+- **A giant count.** The number on top is how many tasks are still to do.
+- **Filters and Clear done.** Show All, Open or Done, and clear everything you have finished in one click.
+
 ## 1.1.0 — 2026-12-13
 
 ### Added

@@ -97,3 +97,27 @@ kbd { font: inherit; font-weight: 700; padding: 2px 8px; border-radius: 7px; bac
 .note-body { flex: 1; min-height: 0; resize: none; font: inherit; font-size: 16px; line-height: 1.55; color: inherit; background: none; border: 0; outline: none; user-select: text; }
 .editor-foot { display: flex; justify-content: space-between; align-items: center; font-size: 13px; opacity: 0.65; }
 @media (max-width: 640px) { .notes { grid-template-columns: 1fr; grid-template-rows: minmax(90px, 32%) 1fr; } .note-list { padding: 0 12px; } .note-title { font-size: 26px; } }
+
+/* To-dos */
+.todos { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; padding: 0 20px 8px; }
+.todo-head { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none; }
+.todo-head .big { font-size: min(22vh, 150px); }
+.todo-add { display: flex; gap: 8px; width: min(560px, 100%); flex: none; }
+.task-input, .task-edit { flex: 1; min-width: 0; font: inherit; color: inherit; background: color-mix(in srgb, var(--ink) 8%, transparent); border: 0; border-radius: 999px; padding: 10px 18px; outline: none; user-select: text; }
+.task-edit { border-radius: 10px; padding: 4px 10px; }
+.pill:disabled, .text:disabled { opacity: 0.35; cursor: default; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; flex: none; }
+.chip { flex: none; padding: 6px 12px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 8%, transparent); font-size: 13px; transition: transform 0.12s; }
+.chip:hover { transform: translateY(-1px); }
+.chip.active { background: var(--accent); color: var(--on-accent); }
+.tasks { list-style: none; width: min(560px, 100%); flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.tasks li { display: flex; align-items: center; gap: 12px; padding: 8px 6px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+.task-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tasks .done .task-text { opacity: 0.45; text-decoration: line-through; }
+.check { flex: none; width: 26px; height: 26px; border-radius: 9px; background: var(--control); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--ink) 18%, transparent); font-weight: 800; transition: transform 0.1s, background-color 0.15s; }
+.check:active { transform: translateY(2px) scale(0.94); box-shadow: none; }
+.check[aria-checked='true'] { background: var(--accent); color: var(--on-accent); }
+.remove { opacity: 0; flex: none; width: 28px; height: 28px; border-radius: 50%; font-size: 18px; }
+.tasks li:hover .remove, .remove:focus-visible { opacity: 0.6; }
+.todo-foot { display: flex; justify-content: space-between; align-items: center; width: min(560px, 100%); font-size: 13px; opacity: 0.7; flex: none; }
+@media (max-height: 640px) { .todo-head .big { font-size: 18vh; } }
