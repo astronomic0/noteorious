@@ -1,3 +1,4 @@
+import { normalizeFolder, parseTags } from '../lib/organize';
 import { matches } from '../lib/search';
 
 export interface Note {
@@ -5,6 +6,9 @@ export interface Note {
   title: string;
   body: string;
   pinned: boolean;
+  /** A folder name, or "" for none. */
+  folder: string;
+  tags: string[];
   /** Milliseconds since 1970. */
   created: number;
   updated: number;
@@ -17,7 +21,7 @@ const MAX_BODY = 200_000;
 export const newId = () => crypto.randomUUID();
 
 export function newNote(now = Date.now()): Note {
-  return { id: newId(), title: '', body: '', pinned: false, created: now, updated: now };
+  return { id: newId(), title: '', body: '', pinned: false, folder: '', tags: [], created: now, updated: now };
 }
 
 const isTime = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
@@ -31,6 +35,8 @@ export function parseNote(raw: unknown): Note | null {
     title: n.title.slice(0, MAX_TITLE),
     body: n.body.slice(0, MAX_BODY),
     pinned: n.pinned === true,
+    folder: normalizeFolder(n.folder),
+    tags: parseTags(n.tags),
     created,
     updated: isTime(n.updated) ? n.updated : created,
   };
@@ -61,7 +67,7 @@ export function sortNotes(notes: Note[], order: Order = 'Newest'): Note[] {
   return [...notes].sort((a, b) => Number(b.pinned) - Number(a.pinned) || by(a, b));
 }
 
-export const searchNotes = (notes: Note[], query: string): Note[] => notes.filter((n) => matches(`${n.title}\n${n.body}`, query));
+export const searchNotes = (notes: Note[], query: string): Note[] => notes.filter((n) => matches(`${n.title}\n${n.body}\n${n.folder}\n${n.tags.map((t) => `#${t}`).join(' ')}`, query));
 
 /** The title, or the first line of the text, or "Untitled". */
 export function noteTitle(note: Pick<Note, 'title' | 'body'>): string {

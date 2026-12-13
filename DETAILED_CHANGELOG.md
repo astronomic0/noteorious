@@ -2,6 +2,13 @@
 
 Reasoning and implementation notes behind each entry in `CHANGELOG.md`.
 
+## 1.4.0 — 2026-12-13
+
+- Notes and tasks gain `folder` (one name, "" for none) and `tags` (up to 20). Both are read leniently, so data from 1.3.0 loads unchanged. Folders are flat on purpose: one level covers most uses, and a tag covers the rest.
+- Tags are normalised (`#Home Office` becomes `home-office`): lower case, spaces to dashes, letters (any language), digits, `_` and `-` only, 30 characters. This keeps filters from splitting into near-duplicates.
+- Task tokens are only recognised when a `#` or `@` word stands alone (start of text or after a space, and ends at a space or the end), so `a@b.com` and `C#` stay as typed. Editing a task adds any new tags and replaces the folder if one is given; it never removes tags, since removal by editing text would be easy to do by accident.
+- The filter row is one component (`ScopeBar`) used by both screens. The filter (`Scope`) is shared in memory only and resets on launch. New notes and tasks inherit the active folder or tag so they do not vanish from the view they were made in.
+
 ## 1.3.0 — 2026-12-13
 
 - Search is one pure function (`matches` in `src/lib/search.ts`): lower-case the text, split the query on spaces, and require every word to appear as a substring. There is no index; with the caps on notes (5000) and tasks (10000) a scan on every keystroke is instant. The search box is shared, so it filters whichever screen is showing.

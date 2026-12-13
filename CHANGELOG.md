@@ -21,6 +21,15 @@ Newest release goes at the top, in this shape:
 Leave out any section that has nothing in it.
 -->
 
+## 1.4.0 — 2026-12-13
+
+### Added
+
+- **Folders and tags for notes.** Under a note's title, type a folder and tags like #idea #work.
+- **Folders and tags for tasks.** Type `Buy milk #home @errands` and the task is added as "Buy milk", tagged home, in the errands folder.
+- **Filter chips.** A row under the tabs lists every folder and tag with how many items use it. Click one to show only those; click again to clear.
+- Search also finds folders and tags.
+
 ## 1.3.0 — 2026-12-13
 
 ### Added

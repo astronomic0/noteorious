@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
+import { inScope, NO_SCOPE, normalizeFolder, tagsFromInput, type Scope } from '../lib/organize';
 import { sounds } from '../lib/sound';
+import { ScopeBar } from '../ui/ScopeBar';
 import { ago, noteTitle, notePreview, searchNotes, sortNotes, wordCount, type Note, type Order } from './model';
 
 interface Props {
   notes: Note[];
   query: string;
+  scope: Scope;
+  setScope: (scope: Scope) => void;
+  organise: (id: string, change: Partial<Pick<Note, 'folder' | 'tags'>>) => void;
   order: Order;
   cycleOrder: () => void;
   pin: (id: string) => void;
@@ -15,11 +20,13 @@ interface Props {
   remove: (id: string) => void;
 }
 
-export function NotesView({ notes, query, order, cycleOrder, pin, selected, select, edit, add, remove }: Props) {
-  const sorted = sortNotes(searchNotes(notes, query), order);
+export function NotesView({ notes, query, scope, setScope, organise, order, cycleOrder, pin, selected, select, edit, add, remove }: Props) {
+  const sorted = sortNotes(searchNotes(notes, query).filter((n) => inScope(n, scope)), order);
   const note = notes.find((n) => n.id === selected) ?? null;
   return (
-    <main className="notes">
+    <main className="notes-wrap">
+      <ScopeBar items={notes} scope={scope} setScope={setScope} />
+      <div className="notes">
       <aside className="note-list" aria-label="Notes">
         <button className="pill" onClick={() => { add(); sounds.press(); }} title="New note (A)">
           New note
@@ -42,17 +49,18 @@ export function NotesView({ notes, query, order, cycleOrder, pin, selected, sele
           </ul>
         )}
       </aside>
-      {note ? <Editor key={note.id} note={note} edit={edit} remove={remove} pin={pin} /> : (
+      {note ? <Editor key={note.id} note={note} notes={notes} edit={edit} remove={remove} pin={pin} organise={organise} /> : (
         <section className="editor idle">
           <div className="big" style={{ '--length': 5 } as React.CSSProperties}>Notes</div>
           <p className="sub">{notes.length === 0 ? 'Press A to write your first note.' : 'Pick a note, or press A for a new one.'}</p>
         </section>
       )}
+      </div>
     </main>
   );
 }
 
-function Editor({ note, edit, remove, pin }: { note: Note; edit: Props['edit']; remove: Props['remove']; pin: Props['pin'] }) {
+function Editor({ note, notes, edit, remove, pin, organise }: { note: Note; notes: Note[]; edit: Props['edit']; remove: Props['remove']; pin: Props['pin']; organise: Props['organise'] }) {
   const title = useRef<HTMLInputElement>(null);
   const body = useRef<HTMLTextAreaElement>(null);
   const [sure, setSure] = useState(false);
@@ -80,6 +88,31 @@ function Editor({ note, edit, remove, pin }: { note: Note; edit: Props['edit']; 
         onChange={(e) => edit(note.id, { title: e.target.value })}
         onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), body.current?.focus())}
       />
+      <div className="meta">
+        <label>
+          Folder
+          <input
+            list="folders"
+            defaultValue={note.folder}
+            maxLength={40}
+            placeholder="None"
+            onBlur={(e) => organise(note.id, { folder: normalizeFolder(e.target.value) })}
+            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+          />
+        </label>
+        <datalist id="folders">
+          {[...new Set(notes.map((n) => n.folder).filter(Boolean))].map((f) => <option key={f} value={f} />)}
+        </datalist>
+        <label>
+          Tags
+          <input
+            defaultValue={note.tags.map((t) => `#${t}`).join(' ')}
+            placeholder="#idea #work"
+            onBlur={(e) => organise(note.id, { tags: tagsFromInput(e.target.value) })}
+            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+          />
+        </label>
+      </div>
       <textarea
         ref={body}
         className="note-body"

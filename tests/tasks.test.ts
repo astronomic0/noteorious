@@ -5,7 +5,7 @@ describe('parseTasks', () => {
   it('copes with anything and drops empty or duplicate tasks', () => {
     expect(parseTasks(null)).toEqual([]);
     expect(parseTasks([7, { id: 'a', text: '  ' }, { id: 'b', text: 'x', done: true, created: 3 }, { id: 'b', text: 'dup' }])).toEqual([
-      { id: 'b', text: 'x', done: true, pinned: false, created: 3, doneAt: 3 },
+      { id: 'b', text: 'x', done: true, pinned: false, folder: '', tags: [], created: 3, doneAt: 3 },
     ]);
   });
 });

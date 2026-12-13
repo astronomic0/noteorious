@@ -27,3 +27,7 @@ Press **/** (or click the box at the top right) and type. Notes are matched on t
 ## Pins and sorting
 
 Press **P** with a note open, or click **Pin**, to keep it at the top of the list (★). On To-dos, hover a task and click ★ to pin it above the other open tasks. Press **O** or click **Sort** to order notes by **Newest**, **Oldest** or **A–Z**.
+
+## Folders and tags
+
+With a note open, type a **Folder** and some **Tags** (like `#idea #work`) under its title. For a task, type them while adding it: `Buy milk #home @errands` becomes a task "Buy milk" tagged home and filed in the errands folder. A row of chips appears under the tabs once anything has a folder or tag: click a folder or a tag to show only those, click it again to go back, or click **Everything**. New notes and tasks made while a filter is on join that folder or tag. Search also looks at folders and tags.

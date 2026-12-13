@@ -8,6 +8,7 @@ const SHORTCUTS: [keys: string, does: string][] = [
   ['/', 'Search notes and tasks (Esc clears)'],
   ['P', 'Pin or unpin the open note'],
   ['O', 'Sort notes: Newest, Oldest, A–Z'],
+  ['#tag @folder', 'Type these in a new task to tag and file it'],
   ['T', 'Next theme'],
   ['M', 'Clicks on or off'],
   ['?', 'This panel'],

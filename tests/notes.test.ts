@@ -11,7 +11,7 @@ describe('parseNotes', () => {
   });
   it('keeps good notes, fills missing times and drops duplicates', () => {
     const out = parseNotes([{ id: 'a', title: 't', body: 'b', created: 5 }, { id: 'a', title: 'dup', body: '' }]);
-    expect(out).toEqual([{ id: 'a', title: 't', body: 'b', pinned: false, created: 5, updated: 5 }]);
+    expect(out).toEqual([{ id: 'a', title: 't', body: 'b', pinned: false, folder: '', tags: [], created: 5, updated: 5 }]);
   });
 });
 

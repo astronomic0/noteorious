@@ -11,6 +11,7 @@ import { UpdateButton } from './UpdateButton';
 import { TodosView } from './tasks/TodosView';
 import { newTask, parseTasks, toggle } from './tasks/model';
 import { NotesView } from './notes/NotesView';
+import { NO_SCOPE, extractTokens, type Scope } from './lib/organize';
 import { newNote, ORDERS, parseNotes } from './notes/model';
 
 const MODES = ['Notes', 'To-dos'] as const;
@@ -26,6 +27,7 @@ export function App() {
   const [notes, setNotes] = usePersisted('notes', parseNotes);
   const [tasks, setTasks] = usePersisted('tasks', parseTasks);
   const [query, setQuery] = useState('');
+  const [scope, setScope] = useState<Scope>(NO_SCOPE);
   const [selected, setSelected] = useState<string | null>(null);
 
   const theme = resolveTheme(settings.theme, themes, systemDark);
@@ -58,7 +60,7 @@ export function App() {
       return { theme: ids[(ids.indexOf(s.theme) + 1) % ids.length]!, accent: -1 };
     });
   const addNote = () => {
-    const note = newNote();
+    const note = { ...newNote(), folder: scope.folder ?? '', tags: scope.tag ? [scope.tag] : [] };
     setNotes((all) => [note, ...all]);
     setSelected(note.id);
     setMode('Notes');
@@ -69,9 +71,20 @@ export function App() {
     setNotes((all) => all.filter((n) => n.id !== id));
     setSelected(null);
   };
-  const addTask = (text: string) => setTasks((all) => [...all, newTask(text)]);
+  const addTask = (text: string) => {
+    const { text: clean, tags, folder } = extractTokens(text);
+    if (!clean) return;
+    const task = newTask(clean);
+    setTasks((all) => [...all, { ...task, tags: tags.length ? tags : scope.tag ? [scope.tag] : [], folder: folder || (scope.folder ?? '') }]);
+  };
+  const organiseNote = (id: string, change: { folder?: string; tags?: string[] }) =>
+    setNotes((all) => all.map((n) => (n.id === id ? { ...n, ...change } : n)));
   const toggleTask = (id: string) => setTasks((all) => all.map((t) => (t.id === id ? toggle(t) : t)));
-  const editTask = (id: string, text: string) => setTasks((all) => all.map((t) => (t.id === id ? { ...t, text: text.trim().slice(0, 500) } : t)));
+  const editTask = (id: string, text: string) => {
+    const { text: clean, tags, folder } = extractTokens(text);
+    if (!clean) return;
+    setTasks((all) => all.map((t) => (t.id === id ? { ...t, text: clean.slice(0, 500), tags: [...new Set([...t.tags, ...tags])], folder: folder || t.folder } : t)));
+  };
   const removeTask = (id: string) => setTasks((all) => all.filter((t) => t.id !== id));
   const clearDone = () => setTasks((all) => all.filter((t) => !t.done));
   const focusTask = () => {
@@ -136,9 +149,9 @@ export function App() {
       </header>
       <div key={mode} className="screen" style={{ '--from': from } as React.CSSProperties}>
         {mode === 'Notes' ? (
-          <NotesView notes={notes} query={query} order={settings.order} cycleOrder={cycleOrder} pin={pinNote} selected={selected} select={setSelected} edit={editNote} add={addNote} remove={removeNote} />
+          <NotesView scope={scope} setScope={setScope} organise={organiseNote} notes={notes} query={query} order={settings.order} cycleOrder={cycleOrder} pin={pinNote} selected={selected} select={setSelected} edit={editNote} add={addNote} remove={removeNote} />
         ) : (
-          <TodosView tasks={tasks} query={query} pin={pinTask} add={addTask} toggle={toggleTask} edit={editTask} remove={removeTask} clearDone={clearDone} />
+          <TodosView scope={scope} setScope={setScope} openTag={(tag) => setScope({ ...scope, tag })} tasks={tasks} query={query} pin={pinTask} add={addTask} toggle={toggleTask} edit={editTask} remove={removeTask} clearDone={clearDone} />
         )}
       </div>
       <footer>

@@ -1,3 +1,4 @@
+import { normalizeFolder, parseTags } from '../lib/organize';
 import { matches } from '../lib/search';
 import { newId } from '../notes/model';
 
@@ -6,6 +7,8 @@ export interface Task {
   text: string;
   done: boolean;
   pinned: boolean;
+  folder: string;
+  tags: string[];
   created: number;
   /** When it was ticked off; 0 while open. */
   doneAt: number;
@@ -15,7 +18,7 @@ export const MAX_TASKS = 10000;
 const MAX_TEXT = 500;
 
 export function newTask(text: string, now = Date.now()): Task {
-  return { id: newId(), text: text.trim().slice(0, MAX_TEXT), done: false, pinned: false, created: now, doneAt: 0 };
+  return { id: newId(), text: text.trim().slice(0, MAX_TEXT), done: false, pinned: false, folder: '', tags: [], created: now, doneAt: 0 };
 }
 
 const isTime = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
@@ -25,7 +28,7 @@ export function parseTask(raw: unknown): Task | null {
   if (!t || typeof t.id !== 'string' || !t.id || typeof t.text !== 'string' || !t.text.trim()) return null;
   const done = t.done === true;
   const created = isTime(t.created) ? t.created : Date.now();
-  return { id: t.id.slice(0, 64), text: t.text.trim().slice(0, MAX_TEXT), done, pinned: t.pinned === true, created, doneAt: done ? (isTime(t.doneAt) ? t.doneAt : created) : 0 };
+  return { id: t.id.slice(0, 64), text: t.text.trim().slice(0, MAX_TEXT), done, pinned: t.pinned === true, folder: normalizeFolder(t.folder), tags: parseTags(t.tags), created, doneAt: done ? (isTime(t.doneAt) ? t.doneAt : created) : 0 };
 }
 
 /** Saved tasks can come from an imported file, so every field is checked and duplicates dropped. */
@@ -54,7 +57,7 @@ export function sortTasks(tasks: Task[]): Task[] {
 export const filterTasks = (tasks: Task[], filter: Filter): Task[] =>
   tasks.filter((t) => (filter === 'All' ? true : filter === 'Open' ? !t.done : t.done));
 
-export const searchTasks = (tasks: Task[], query: string): Task[] => tasks.filter((t) => matches(t.text, query));
+export const searchTasks = (tasks: Task[], query: string): Task[] => tasks.filter((t) => matches(`${t.text} ${t.folder} ${t.tags.map((x) => `#${x}`).join(' ')}`, query));
 
 export const counts = (tasks: Task[]) => {
   const done = tasks.filter((t) => t.done).length;
