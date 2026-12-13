@@ -8,6 +8,8 @@ import { BUILT_IN, isDark, parseThemes, resolveTheme, textOn } from './theme/the
 import { HelpSheet } from './ui/HelpSheet';
 import { useShortcuts } from './ui/useShortcuts';
 import { UpdateButton } from './UpdateButton';
+import { NotesView } from './notes/NotesView';
+import { newNote, parseNotes } from './notes/model';
 
 const MODES = ['Notes', 'To-dos'] as const;
 type Mode = (typeof MODES)[number];
@@ -19,6 +21,8 @@ export function App() {
   const [mode, setMode] = useState<Mode>('Notes');
   const [from, setFrom] = useState(1);
   const [help, setHelp] = useState(false);
+  const [notes, setNotes] = usePersisted('notes', parseNotes);
+  const [selected, setSelected] = useState<string | null>(null);
 
   const theme = resolveTheme(settings.theme, themes, systemDark);
   const color = settings.accent >= 0 ? ACCENTS[settings.accent]!.color : theme.accent;
@@ -49,6 +53,18 @@ export function App() {
       const ids = ['system', ...BUILT_IN.map((t) => t.id), ...themes.map((t) => t.id)];
       return { theme: ids[(ids.indexOf(s.theme) + 1) % ids.length]!, accent: -1 };
     });
+  const addNote = () => {
+    const note = newNote();
+    setNotes((all) => [note, ...all]);
+    setSelected(note.id);
+    setMode('Notes');
+  };
+  const editNote = (id: string, change: { title?: string; body?: string }) =>
+    setNotes((all) => all.map((n) => (n.id === id ? { ...n, ...change, updated: Date.now() } : n)));
+  const removeNote = (id: string) => {
+    setNotes((all) => all.filter((n) => n.id !== id));
+    setSelected(null);
+  };
   const toggleSound = () => update((s) => ({ sound: !s.sound }));
 
   useShortcuts({
@@ -56,6 +72,7 @@ export function App() {
     m: toggleSound,
     n: () => showMode('Notes'),
     d: () => showMode('To-dos'),
+    a: () => (mode === 'Notes' ? addNote() : undefined),
     '?': () => setHelp(true),
   });
 
@@ -84,14 +101,16 @@ export function App() {
         </nav>
       </header>
       <div key={mode} className="screen" style={{ '--from': from } as React.CSSProperties}>
-        <main>
-          <div className="stage">
-            <div className="big empty" style={{ '--length': 5 } as React.CSSProperties}>
-              {mode === 'Notes' ? 'Notes' : 'To-dos'}
+        {mode === 'Notes' ? (
+          <NotesView notes={notes} selected={selected} select={setSelected} edit={editNote} add={addNote} remove={removeNote} />
+        ) : (
+          <main>
+            <div className="stage">
+              <div className="big" style={{ '--length': 6 } as React.CSSProperties}>To-dos</div>
+              <p className="sub">Nothing here yet.</p>
             </div>
-            <p className="sub">Nothing here yet.</p>
-          </div>
-        </main>
+          </main>
+        )}
       </div>
       <footer>
         <span className="version">v{__APP_VERSION__}</span>

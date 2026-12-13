@@ -10,7 +10,7 @@ export function useShortcuts(keys: Record<string, () => void>) {
     const down = (e: KeyboardEvent) => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement;
-      if (target.tagName === 'INPUT') return;
+      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) return;
       // Nothing else reacts while an alarm, a panel or a half-written alarm is on screen.
       if (document.querySelector('.ringer, .scrim, .editor, .saver')) return;
       if ((e.key === ' ' || e.key === 'Enter') && target.tagName === 'BUTTON') return;

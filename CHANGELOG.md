@@ -21,6 +21,14 @@ Newest release goes at the top, in this shape:
 Leave out any section that has nothing in it.
 -->
 
+## 1.1.0 — 2026-12-13
+
+### Added
+
+- **Notes.** Press A (or click **New note**) to write. Give it a title or just start typing. Everything saves as you type, and your notes are listed newest first.
+- **Word count and age.** Each note shows when it was last edited and how many words it has.
+- **Delete.** Click Delete, then click again to confirm.
+
 ## 1.0.0 — 2026-12-13
 
 ### Added

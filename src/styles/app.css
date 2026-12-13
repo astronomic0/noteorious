@@ -77,3 +77,23 @@ kbd { font: inherit; font-weight: 700; padding: 2px 8px; border-radius: 7px; bac
 
 
 .empty { opacity: 0.9; }
+
+/* Notes */
+.notes { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(220px, 280px) 1fr; place-items: stretch; gap: 0; width: 100%; }
+.note-list { display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 4px 8px 8px 20px; }
+.note-list .pill { align-self: stretch; transition: transform 0.12s; }
+.note-list .pill:hover { transform: translateY(-1px); }
+.note-list .pill:active { transform: scale(0.97); }
+.note-list ul { list-style: none; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.row { width: 100%; display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border-radius: 14px; text-align: left; transition: background-color 0.12s; }
+.row:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.row[aria-current] { background: color-mix(in srgb, var(--ink) 12%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+.row strong { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row em { font-style: normal; font-size: 12px; opacity: 0.55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.editor { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; padding: 4px 20px 8px 12px; }
+.editor.idle { align-items: center; justify-content: center; }
+.note-title { font: inherit; font-size: 34px; font-weight: 800; color: inherit; background: none; border: 0; outline: none; user-select: text; width: 100%; }
+.note-title::placeholder, .note-body::placeholder, .task-input::placeholder { color: inherit; opacity: 0.3; }
+.note-body { flex: 1; min-height: 0; resize: none; font: inherit; font-size: 16px; line-height: 1.55; color: inherit; background: none; border: 0; outline: none; user-select: text; }
+.editor-foot { display: flex; justify-content: space-between; align-items: center; font-size: 13px; opacity: 0.65; }
+@media (max-width: 640px) { .notes { grid-template-columns: 1fr; grid-template-rows: minmax(90px, 32%) 1fr; } .note-list { padding: 0 12px; } .note-title { font-size: 26px; } }

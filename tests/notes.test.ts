@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { ago, newNote, noteTitle, notePreview, parseNotes, sortNotes, wordCount } from '../src/notes/model';
+
+describe('parseNotes', () => {
+  it('copes with anything', () => {
+    expect(parseNotes(null)).toEqual([]);
+    expect(parseNotes('x')).toEqual([]);
+    expect(parseNotes([1, null, {}, { id: 'a', title: 1, body: '' }])).toEqual([]);
+  });
+  it('keeps good notes, fills missing times and drops duplicates', () => {
+    const out = parseNotes([{ id: 'a', title: 't', body: 'b', created: 5 }, { id: 'a', title: 'dup', body: '' }]);
+    expect(out).toEqual([{ id: 'a', title: 't', body: 'b', created: 5, updated: 5 }]);
+  });
+});
+
+describe('titles and previews', () => {
+  it('uses the title, then the first line, then Untitled', () => {
+    expect(noteTitle({ title: ' Hi ', body: 'x' })).toBe('Hi');
+    expect(noteTitle({ title: '', body: '\n  first\nsecond' })).toBe('first');
+    expect(noteTitle({ title: '', body: '' })).toBe('Untitled');
+  });
+  it('previews the first line that is not the title', () => {
+    expect(notePreview({ title: 'T', body: 'one\ntwo' })).toBe('one');
+    expect(notePreview({ title: '', body: 'one\ntwo' })).toBe('two');
+  });
+});
+
+describe('helpers', () => {
+  it('sorts by latest edit', () => {
+    const a = { ...newNote(1), id: 'a', updated: 1 };
+    const b = { ...newNote(1), id: 'b', updated: 9 };
+    expect(sortNotes([a, b]).map((n) => n.id)).toEqual(['b', 'a']);
+  });
+  it('counts words', () => {
+    expect(wordCount('')).toBe(0);
+    expect(wordCount(' a  b\nc ')).toBe(3);
+  });
+  it('says how long ago', () => {
+    const now = 1_000_000_000_000;
+    expect(ago(now - 5_000, now)).toBe('just now');
+    expect(ago(now - 5 * 60_000, now)).toBe('5 min ago');
+    expect(ago(now - 3 * 3_600_000, now)).toBe('3 hr ago');
+    expect(ago(now - 24 * 3_600_000, now)).toBe('yesterday');
+  });
+});
