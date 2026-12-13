@@ -7,7 +7,7 @@ describe('parseSettings', () => {
     expect(parseSettings('{oops')).toEqual(DEFAULTS);
   });
   it('keeps valid fields and replaces bad ones one by one', () => {
-    const s = parseSettings(JSON.stringify({ theme: 'dark', accent: 99, sound: false, pack: 'nope' }));
+    const s = parseSettings(JSON.stringify({ theme: 'dark', accent: 99, sound: false, pack: 'nope', order: 'sideways' }));
     expect(s).toEqual({ ...DEFAULTS, theme: 'dark', sound: false });
   });
 });

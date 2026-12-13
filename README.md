@@ -5,7 +5,7 @@ A minimal, tactile notes and to-do app for Mac and the web.
 **Web:** <https://astronomic0.github.io/noteorious/>
 **Mac:** [latest release](https://github.com/astronomic0/noteorious/releases/latest)
 
-So far: notes that save as you type and a to-do list with filters, themes, click sounds and an update button. See [`PLAN.md`](./PLAN.md) for what is coming and
+So far: notes and to-dos with search, pins and sorting, themes, click sounds and an update button. See [`PLAN.md`](./PLAN.md) for what is coming and
 [`CHANGELOG.md`](./CHANGELOG.md) for what has changed.
 
 ## Install on Mac

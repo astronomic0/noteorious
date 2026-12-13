@@ -21,6 +21,14 @@ Newest release goes at the top, in this shape:
 Leave out any section that has nothing in it.
 -->
 
+## 1.3.0 — 2026-12-13
+
+### Added
+
+- **Search.** Press / and type. It looks through note titles and text and through your tasks; every word you type has to match. Esc clears it.
+- **Pins.** Press P to pin the open note, or hover a task and click ★. Pinned items stay at the top.
+- **Sorting.** Press O to order notes Newest, Oldest or A–Z. It remembers your choice.
+
 ## 1.2.0 — 2026-12-13
 
 ### Added

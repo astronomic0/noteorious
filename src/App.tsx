@@ -11,7 +11,7 @@ import { UpdateButton } from './UpdateButton';
 import { TodosView } from './tasks/TodosView';
 import { newTask, parseTasks, toggle } from './tasks/model';
 import { NotesView } from './notes/NotesView';
-import { newNote, parseNotes } from './notes/model';
+import { newNote, ORDERS, parseNotes } from './notes/model';
 
 const MODES = ['Notes', 'To-dos'] as const;
 type Mode = (typeof MODES)[number];
@@ -25,6 +25,7 @@ export function App() {
   const [help, setHelp] = useState(false);
   const [notes, setNotes] = usePersisted('notes', parseNotes);
   const [tasks, setTasks] = usePersisted('tasks', parseTasks);
+  const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
 
   const theme = resolveTheme(settings.theme, themes, systemDark);
@@ -77,6 +78,9 @@ export function App() {
     showMode('To-dos');
     setTimeout(() => document.getElementById('task-input')?.focus(), 0);
   };
+  const pinNote = (id: string) => setNotes((all) => all.map((n) => (n.id === id ? { ...n, pinned: !n.pinned } : n)));
+  const pinTask = (id: string) => setTasks((all) => all.map((t) => (t.id === id ? { ...t, pinned: !t.pinned } : t)));
+  const cycleOrder = () => update((s) => ({ order: ORDERS[(ORDERS.indexOf(s.order) + 1) % ORDERS.length]! }));
   const toggleSound = () => update((s) => ({ sound: !s.sound }));
 
   useShortcuts({
@@ -85,6 +89,9 @@ export function App() {
     n: () => showMode('Notes'),
     d: () => showMode('To-dos'),
     a: () => (mode === 'Notes' ? addNote() : focusTask()),
+    p: () => (mode === 'Notes' && selected ? pinNote(selected) : undefined),
+    o: cycleOrder,
+    '/': () => document.getElementById('search')?.focus(),
     '?': () => setHelp(true),
   });
 
@@ -111,12 +118,27 @@ export function App() {
             </button>
           ))}
         </nav>
+        <input
+          id="search"
+          className="search"
+          type="search"
+          value={query}
+          placeholder="Search (/)"
+          aria-label="Search notes and tasks"
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              setQuery('');
+              e.currentTarget.blur();
+            }
+          }}
+        />
       </header>
       <div key={mode} className="screen" style={{ '--from': from } as React.CSSProperties}>
         {mode === 'Notes' ? (
-          <NotesView notes={notes} selected={selected} select={setSelected} edit={editNote} add={addNote} remove={removeNote} />
+          <NotesView notes={notes} query={query} order={settings.order} cycleOrder={cycleOrder} pin={pinNote} selected={selected} select={setSelected} edit={editNote} add={addNote} remove={removeNote} />
         ) : (
-          <TodosView tasks={tasks} add={addTask} toggle={toggleTask} edit={editTask} remove={removeTask} clearDone={clearDone} />
+          <TodosView tasks={tasks} query={query} pin={pinTask} add={addTask} toggle={toggleTask} edit={editTask} remove={removeTask} clearDone={clearDone} />
         )}
       </div>
       <footer>

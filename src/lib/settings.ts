@@ -12,6 +12,8 @@ export const ACCENTS = [
 export const PACKS = ['mechanical', 'arcade', 'soft'] as const;
 export type Pack = (typeof PACKS)[number];
 
+import { ORDERS, type Order } from '../notes/model';
+
 export interface Settings {
   /** "system", a built-in theme id, or a custom one. */
   theme: string;
@@ -19,9 +21,11 @@ export interface Settings {
   accent: number;
   sound: boolean;
   pack: Pack;
+  /** How the notes list is ordered. */
+  order: Order;
 }
 
-export const DEFAULTS: Settings = { theme: 'system', accent: -1, sound: true, pack: 'mechanical' };
+export const DEFAULTS: Settings = { theme: 'system', accent: -1, sound: true, pack: 'mechanical', order: 'Newest' };
 
 /** Reads saved settings, falling back field by field if anything is missing or damaged. */
 export function parseSettings(raw: string | null, defaults: Settings = DEFAULTS): Settings {
@@ -37,5 +41,6 @@ export function parseSettings(raw: string | null, defaults: Settings = DEFAULTS)
     accent: Number.isInteger(accent) && (accent as number) >= -1 && (accent as number) < ACCENTS.length ? (accent as number) : defaults.accent,
     sound: typeof saved.sound === 'boolean' ? saved.sound : defaults.sound,
     pack: PACKS.find((p) => p === saved.pack) ?? defaults.pack,
+    order: ORDERS.find((o) => o === saved.order) ?? defaults.order,
   };
 }

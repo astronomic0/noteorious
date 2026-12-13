@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { sounds } from '../lib/sound';
-import { counts, filterTasks, FILTERS, sortTasks, type Filter, type Task } from './model';
+import { counts, filterTasks, FILTERS, searchTasks, sortTasks, type Filter, type Task } from './model';
 
 interface Props {
   tasks: Task[];
+  query: string;
+  pin: (id: string) => void;
   add: (text: string) => void;
   toggle: (id: string) => void;
   edit: (id: string, text: string) => void;
@@ -11,11 +13,11 @@ interface Props {
   clearDone: () => void;
 }
 
-export function TodosView({ tasks, add, toggle, edit, remove, clearDone }: Props) {
+export function TodosView({ tasks, query, pin, add, toggle, edit, remove, clearDone }: Props) {
   const [text, setText] = useState('');
   const [filter, setFilter] = useState<Filter>('All');
   const [editing, setEditing] = useState<string | null>(null);
-  const shown = sortTasks(filterTasks(tasks, filter));
+  const shown = sortTasks(filterTasks(searchTasks(tasks, query), filter));
   const { open, done } = counts(tasks);
 
   return (
@@ -45,7 +47,7 @@ export function TodosView({ tasks, add, toggle, edit, remove, clearDone }: Props
         ))}
       </div>
       {shown.length === 0 ? (
-        <p className="sub">{tasks.length === 0 ? 'Nothing to do. Press A to add a task.' : `No ${filter.toLowerCase()} tasks.`}</p>
+        <p className="sub">{tasks.length === 0 ? 'Nothing to do. Press A to add a task.' : query.trim() ? 'No tasks match.' : `No ${filter.toLowerCase()} tasks.`}</p>
       ) : (
         <ul className="tasks">
           {shown.map((t) => (
@@ -69,6 +71,7 @@ export function TodosView({ tasks, add, toggle, edit, remove, clearDone }: Props
               ) : (
                 <span className="task-text" title="Double-click to edit" onDoubleClick={() => setEditing(t.id)}>{t.text}</span>
               )}
+              <button className={`pin${t.pinned ? ' on' : ''}`} title={t.pinned ? 'Unpin' : 'Pin to the top'} aria-pressed={t.pinned} aria-label={`${t.pinned ? 'Unpin' : 'Pin'} “${t.text}”`} onClick={() => { pin(t.id); sounds.tap(); }}>★</button>
               <button className="remove" title="Delete" aria-label={`Delete “${t.text}”`} onClick={() => { remove(t.id); sounds.release(); }}>×</button>
             </li>
           ))}

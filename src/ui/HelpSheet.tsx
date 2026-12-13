@@ -5,6 +5,9 @@ import { notesFor } from '../lib/changelog';
 const SHORTCUTS: [keys: string, does: string][] = [
   ['N D', 'Notes, To-dos'],
   ['A', 'New note (Notes) or add a task (To-dos)'],
+  ['/', 'Search notes and tasks (Esc clears)'],
+  ['P', 'Pin or unpin the open note'],
+  ['O', 'Sort notes: Newest, Oldest, A–Z'],
   ['T', 'Next theme'],
   ['M', 'Clicks on or off'],
   ['?', 'This panel'],

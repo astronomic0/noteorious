@@ -2,6 +2,13 @@
 
 Reasoning and implementation notes behind each entry in `CHANGELOG.md`.
 
+## 1.3.0 — 2026-12-13
+
+- Search is one pure function (`matches` in `src/lib/search.ts`): lower-case the text, split the query on spaces, and require every word to appear as a substring. There is no index; with the caps on notes (5000) and tasks (10000) a scan on every keystroke is instant. The search box is shared, so it filters whichever screen is showing.
+- `pinned` is a new boolean on notes and tasks. Older saved data has no such field, so `parseNote` and `parseTask` read it as false. Nothing needs migrating.
+- Notes sort pinned first and then by the chosen order. The order lives in settings (`order`) and is validated like the other settings. A–Z ignores case and accents (`localeCompare` with base sensitivity) and sorts by the displayed title, so untitled notes sort by their first line.
+- Pinned open tasks sort above unpinned open tasks; finished tasks always sink below, pinned or not.
+
 ## 1.2.0 — 2026-12-13
 
 - Tasks live under `noteorious.tasks`. Each has an id, text, a done flag, the time it was added and the time it was ticked (`doneAt`, 0 while open). Ticking and unticking never reorders open tasks: open tasks stay in the order added, and finished ones sit below, most recently finished first.

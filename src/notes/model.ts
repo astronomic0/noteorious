@@ -1,7 +1,10 @@
+import { matches } from '../lib/search';
+
 export interface Note {
   id: string;
   title: string;
   body: string;
+  pinned: boolean;
   /** Milliseconds since 1970. */
   created: number;
   updated: number;
@@ -14,7 +17,7 @@ const MAX_BODY = 200_000;
 export const newId = () => crypto.randomUUID();
 
 export function newNote(now = Date.now()): Note {
-  return { id: newId(), title: '', body: '', created: now, updated: now };
+  return { id: newId(), title: '', body: '', pinned: false, created: now, updated: now };
 }
 
 const isTime = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
@@ -27,6 +30,7 @@ export function parseNote(raw: unknown): Note | null {
     id: n.id.slice(0, 64),
     title: n.title.slice(0, MAX_TITLE),
     body: n.body.slice(0, MAX_BODY),
+    pinned: n.pinned === true,
     created,
     updated: isTime(n.updated) ? n.updated : created,
   };
@@ -47,8 +51,17 @@ export function parseNotes(raw: unknown): Note[] {
   return notes;
 }
 
-/** Newest edit first. */
-export const sortNotes = (notes: Note[]): Note[] => [...notes].sort((a, b) => b.updated - a.updated);
+export const ORDERS = ['Newest', 'Oldest', 'A–Z'] as const;
+export type Order = (typeof ORDERS)[number];
+
+/** Pinned notes first, then by the chosen order. */
+export function sortNotes(notes: Note[], order: Order = 'Newest'): Note[] {
+  const by = (a: Note, b: Note) =>
+    order === 'Oldest' ? a.updated - b.updated : order === 'A–Z' ? noteTitle(a).localeCompare(noteTitle(b), undefined, { sensitivity: 'base' }) : b.updated - a.updated;
+  return [...notes].sort((a, b) => Number(b.pinned) - Number(a.pinned) || by(a, b));
+}
+
+export const searchNotes = (notes: Note[], query: string): Note[] => notes.filter((n) => matches(`${n.title}\n${n.body}`, query));
 
 /** The title, or the first line of the text, or "Untitled". */
 export function noteTitle(note: Pick<Note, 'title' | 'body'>): string {

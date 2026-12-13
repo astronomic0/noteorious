@@ -19,3 +19,11 @@ Press **A** or click **New note**. Type a title (Enter moves to the text) and wr
 ## To-dos
 
 Press **A** on the To-dos screen, type, and press Enter. Click the box to tick a task off, double-click its text to edit it, and use **×** to delete it. **All**, **Open** and **Done** filter the list. **Clear done** removes everything ticked. The big number is how many tasks are still open.
+
+## Search
+
+Press **/** (or click the box at the top right) and type. Notes are matched on title and text, tasks on their text, and every word you type has to appear (in any order, ignoring case). **Esc** clears the search.
+
+## Pins and sorting
+
+Press **P** with a note open, or click **Pin**, to keep it at the top of the list (★). On To-dos, hover a task and click ★ to pin it above the other open tasks. Press **O** or click **Sort** to order notes by **Newest**, **Oldest** or **A–Z**.

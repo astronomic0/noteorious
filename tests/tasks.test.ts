@@ -5,7 +5,7 @@ describe('parseTasks', () => {
   it('copes with anything and drops empty or duplicate tasks', () => {
     expect(parseTasks(null)).toEqual([]);
     expect(parseTasks([7, { id: 'a', text: '  ' }, { id: 'b', text: 'x', done: true, created: 3 }, { id: 'b', text: 'dup' }])).toEqual([
-      { id: 'b', text: 'x', done: true, created: 3, doneAt: 3 },
+      { id: 'b', text: 'x', done: true, pinned: false, created: 3, doneAt: 3 },
     ]);
   });
 });
@@ -25,5 +25,13 @@ describe('tasks', () => {
     expect(filterTasks([a, b, c], 'Done').map((t) => t.id)).toEqual(['c']);
     expect(filterTasks([a, b, c], 'Open')).toHaveLength(2);
     expect(counts([a, b, c])).toEqual({ open: 2, done: 1 });
+  });
+});
+
+describe('pinned tasks', () => {
+  it('sit above other open tasks but below nothing else', () => {
+    const a = { ...newTask('a', 1), id: 'a' };
+    const b = { ...newTask('b', 2), id: 'b', pinned: true };
+    expect(sortTasks([a, b]).map((t) => t.id)).toEqual(['b', 'a']);
   });
 });
